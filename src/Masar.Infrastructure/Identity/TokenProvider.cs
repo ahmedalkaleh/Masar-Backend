@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
-namespace MechanicShop.Infrastructure.Identity;
+namespace Masar.Infrastructure.Identity;
 
 public class TokenProvider(IConfiguration configuration, IAppDbContext context) : ITokenProvider
 {
@@ -34,15 +34,18 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
     {
+        var secret = _configuration["JwtSettings:Secret"]
+            ?? throw new InvalidOperationException("JwtSettings:Secret is not configured.");
+
         var tokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JwtSettings:Secret"]!)),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
             ValidateIssuer = true,
             ValidIssuer = _configuration["JwtSettings:Issuer"],
             ValidateAudience = true,
             ValidAudience = _configuration["JwtSettings:Audience"],
-            ValidateLifetime = false, // Ignore token expiration
+            ValidateLifetime = false,
             ClockSkew = TimeSpan.Zero
         };
 
@@ -62,21 +65,25 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
     {
         var jwtSettings = _configuration.GetSection("JwtSettings");
 
-        var issuer = jwtSettings["Issuer"]!;
-        var audience = jwtSettings["Audience"]!;
-        var key = _configuration["Jwt:SecretKey"];
+        var issuer = jwtSettings["Issuer"]
+            ?? throw new InvalidOperationException("JwtSettings:Issuer is not configured.");
+        var audience = jwtSettings["Audience"]
+            ?? throw new InvalidOperationException("JwtSettings:Audience is not configured.");
+        var key = jwtSettings["Secret"]
+            ?? throw new InvalidOperationException("JwtSettings:Secret is not configured.");
 
         var expires = DateTime.UtcNow.AddMinutes(10);
 
         var claims = new List<Claim>
         {
-            new (JwtRegisteredClaimNames.Sub, user.UserId!),
-            new (JwtRegisteredClaimNames.Email, user.Email!),
+            new(JwtRegisteredClaimNames.Sub, user.UserId!),
+            new(ClaimTypes.NameIdentifier, user.UserId!),
+            new(JwtRegisteredClaimNames.Email, user.Email!),
         };
 
         foreach (var role in user.Roles)
         {
-            claims.Add(new(ClaimTypes.Role, role));
+            claims.Add(new Claim(ClaimTypes.Role, role));
         }
 
         var descriptor = new SecurityTokenDescriptor
@@ -91,12 +98,11 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();
-
         var securityToken = tokenHandler.CreateToken(descriptor);
 
-        var oldRefreshTokens = await _context.RefreshTokens
-              .Where(rt => rt.UserId == user.UserId)
-              .ExecuteDeleteAsync(ct);
+        await _context.RefreshTokens
+            .Where(rt => rt.UserId == user.UserId)
+            .ExecuteDeleteAsync(ct);
 
         var refreshTokenResult = RefreshToken.Create(
             Guid.NewGuid(),
@@ -112,7 +118,6 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
         var refreshToken = refreshTokenResult.Value;
 
         _context.RefreshTokens.Add(refreshToken);
-
         await _context.SaveChangesAsync(ct);
 
         return new TokenResponse

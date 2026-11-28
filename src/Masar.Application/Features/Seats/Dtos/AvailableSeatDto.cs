@@ -9,5 +9,4 @@ public sealed record AvailableSeatDto(
     string RowNumber,
     byte ColumnNumber,
     SeatType SeatType,
-    int CarriageNumber,
-    ClassType ClassType);
+    int CarriageNumber);

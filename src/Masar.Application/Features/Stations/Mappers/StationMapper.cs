@@ -15,7 +15,7 @@ namespace Masar.Application.Features.Stations.Mappers
                 StationID = station.Id,
                 NameAr = station.NameAr,
                 NameEn = station.NameEn,
-                Type = station.Type,
+                
                 Latitude = station.Latitude,
                 Longitude = station.Longitude,
                 Governorate = station.Governorate,

@@ -15,7 +15,7 @@ namespace Masar.Application.Features.Bookings.Mappers
             {
                 BookingID = Booking.Id,
                 BookingReference = Booking.BookingReference,
-                PassengerId = Booking.PassengerId,
+                UserId = Booking.UserId,
                 TripId = Booking.TripId,
                 BoardingStationId = Booking.BoardingStationId,
                 AlightingStationId = Booking.AlightingStationId,

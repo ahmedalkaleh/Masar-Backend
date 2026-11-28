@@ -69,10 +69,6 @@ namespace Masar.Infrastructure.Migrations
                     b.Property<DateTime?>("PaidAt")
                         .HasColumnType("datetime2");
 
-                    b.Property<Guid>("PassengerId")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PassengerID");
-
                     b.Property<string>("PaymentStatus")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -88,6 +84,10 @@ namespace Masar.Infrastructure.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("TripID");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("UserID");
+
                     b.HasKey("Id")
                         .HasName("PK__Bookings__73951ACD8A79C1D9");
 
@@ -95,9 +95,9 @@ namespace Masar.Infrastructure.Migrations
 
                     b.HasIndex("BoardingStationId");
 
-                    b.HasIndex("PassengerId");
-
                     b.HasIndex("TripId");
+
+                    b.HasIndex("UserId");
 
                     b.HasIndex(new[] { "BookingReference" }, "UQ__Bookings__F9B66F614220A891")
                         .IsUnique();
@@ -116,14 +116,6 @@ namespace Masar.Infrastructure.Migrations
 
                     b.Property<int>("CarriageNumber")
                         .HasColumnType("int");
-
-                    b.Property<string>("ClassType")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(15)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(15)")
-                        .HasDefaultValue("Economy");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -203,38 +195,6 @@ namespace Masar.Infrastructure.Migrations
                         .HasFilter("[Token] IS NOT NULL");
 
                     b.ToTable("RefreshTokens", (string)null);
-                });
-
-            modelBuilder.Entity("Masar.Domain.Passengers.Passenger", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("Id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetimeoffset")
-                        .HasDefaultValueSql("(getutcdate())", "DF__Passengers__CreatedAt__45F365D3");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTimeOffset?>("LastModifiedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<Guid>("PersonId")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PersonID");
-
-                    b.HasKey("Id")
-                        .HasName("PK_Customer");
-
-                    b.HasIndex("PersonId");
-
-                    b.ToTable("Passengers");
                 });
 
             modelBuilder.Entity("Masar.Domain.Persons.Person", b =>
@@ -430,49 +390,6 @@ namespace Masar.Infrastructure.Migrations
                     b.ToTable("RouteTemplates");
                 });
 
-            modelBuilder.Entity("Masar.Domain.SavedPassengers.SavedPassenger", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("Id");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("datetimeoffset")
-                        .HasDefaultValueSql("(getutcdate())", "DF__SavedPassengers__CreatedAt__45F365D3");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Fullname")
-                        .IsRequired()
-                        .HasMaxLength(150)
-                        .HasColumnType("nvarchar(150)");
-
-                    b.Property<DateTimeOffset?>("LastModifiedAt")
-                        .HasColumnType("datetimeoffset");
-
-                    b.Property<string>("LastModifiedBy")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("NationalId")
-                        .IsRequired()
-                        .HasMaxLength(10)
-                        .IsUnicode(false)
-                        .HasColumnType("varchar(10)")
-                        .HasColumnName("NationalID");
-
-                    b.Property<Guid>("PassengerId")
-                        .HasColumnType("uniqueidentifier")
-                        .HasColumnName("PassengerId");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PassengerId");
-
-                    b.ToTable("SavedPassengers");
-                });
-
             modelBuilder.Entity("Masar.Domain.Seats.Seat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -590,11 +507,6 @@ namespace Masar.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .IsUnicode(false)
                         .HasColumnType("varchar(100)");
-
-                    b.Property<string>("Type")
-                        .IsRequired()
-                        .HasMaxLength(30)
-                        .HasColumnType("nvarchar(30)");
 
                     b.HasKey("Id")
                         .HasName("PK__Stations__E0D8A6DDFDE3D87F");
@@ -1267,25 +1179,25 @@ namespace Masar.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("FK__Bookings__Boardi__6EF57B66");
 
-                    b.HasOne("Masar.Domain.Passengers.Passenger", "Passenger")
-                        .WithMany("Bookings")
-                        .HasForeignKey("PassengerId")
-                        .IsRequired()
-                        .HasConstraintName("FK__Bookings__PassengerID__6D0D32F4");
-
                     b.HasOne("Masar.Domain.Trips.Trip", "Trip")
                         .WithMany("Bookings")
                         .HasForeignKey("TripId")
                         .IsRequired()
                         .HasConstraintName("FK__Bookings__TripID__6E01572D");
 
+                    b.HasOne("Masar.Domain.Users.User", "User")
+                        .WithMany("Bookings")
+                        .HasForeignKey("UserId")
+                        .IsRequired()
+                        .HasConstraintName("FK__Bookings__UserID__6D0D3287");
+
                     b.Navigation("AlightingStation");
 
                     b.Navigation("BoardingStation");
 
-                    b.Navigation("Passenger");
-
                     b.Navigation("Trip");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Masar.Domain.Carriages.Carriage", b =>
@@ -1298,17 +1210,6 @@ namespace Masar.Infrastructure.Migrations
                         .HasConstraintName("FK__Carriages__Train__49C3F6B7");
 
                     b.Navigation("Train");
-                });
-
-            modelBuilder.Entity("Masar.Domain.Passengers.Passenger", b =>
-                {
-                    b.HasOne("Masar.Domain.Persons.Person", "Person")
-                        .WithMany()
-                        .HasForeignKey("PersonId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Person");
                 });
 
             modelBuilder.Entity("Masar.Domain.RouteSegments.RouteSegment", b =>
@@ -1366,17 +1267,6 @@ namespace Masar.Infrastructure.Migrations
                     b.Navigation("EndStation");
 
                     b.Navigation("StartStation");
-                });
-
-            modelBuilder.Entity("Masar.Domain.SavedPassengers.SavedPassenger", b =>
-                {
-                    b.HasOne("Masar.Domain.Passengers.Passenger", "Passenger")
-                        .WithMany("SavedPassengers")
-                        .HasForeignKey("PassengerId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Passenger");
                 });
 
             modelBuilder.Entity("Masar.Domain.Seats.Seat", b =>
@@ -1558,13 +1448,6 @@ namespace Masar.Infrastructure.Migrations
                     b.Navigation("Seats");
                 });
 
-            modelBuilder.Entity("Masar.Domain.Passengers.Passenger", b =>
-                {
-                    b.Navigation("Bookings");
-
-                    b.Navigation("SavedPassengers");
-                });
-
             modelBuilder.Entity("Masar.Domain.Persons.Person", b =>
                 {
                     b.Navigation("Users");
@@ -1624,6 +1507,11 @@ namespace Masar.Infrastructure.Migrations
                     b.Navigation("TrainLiveLocations");
 
                     b.Navigation("TripStops");
+                });
+
+            modelBuilder.Entity("Masar.Domain.Users.User", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,5 +1,4 @@
 using System.Security.Claims;
-
 using Masar.Application.Common.Interfaces;
 
 namespace Masar.API.Services;
@@ -13,5 +12,13 @@ public class CurrentUser : IUser
         _httpContextAccessor = httpContextAccessor;
     }
 
-    public string? Id => _httpContextAccessor.HttpContext?.User?.FindFirstValue(ClaimTypes.NameIdentifier);
+    private ClaimsPrincipal? Principal => _httpContextAccessor.HttpContext?.User;
+
+    public string? Id => Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+
+    public bool IsAuthenticated => Principal?.Identity?.IsAuthenticated ?? false;
+
+    public bool IsAdmin => IsInRole("Admin");
+
+    public bool IsInRole(string role) => Principal?.IsInRole(role) ?? false;
 }

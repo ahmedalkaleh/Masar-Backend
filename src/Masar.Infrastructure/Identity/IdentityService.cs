@@ -12,11 +12,13 @@ namespace Masar.Infrastructure.Identity;
 public class IdentityService(
     UserManager<AppUser> userManager,
     IUserClaimsPrincipalFactory<AppUser> userClaimsPrincipalFactory,
-    IAuthorizationService authorizationService) : IIdentityService
+    IAuthorizationService authorizationService,
+    RoleManager<IdentityRole> roleManager) : IIdentityService
 {
     private readonly UserManager<AppUser> _userManager = userManager;
     private readonly IUserClaimsPrincipalFactory<AppUser> _userClaimsPrincipalFactory = userClaimsPrincipalFactory;
     private readonly IAuthorizationService _authorizationService = authorizationService;
+    private readonly RoleManager<IdentityRole> _roleManager = roleManager;
 
     public async Task<bool> IsInRoleAsync(string userId, string role)
     {
@@ -27,6 +29,10 @@ public class IdentityService(
 
     public async Task<bool> AuthorizeAsync(string userId, string? policyName)
     {
+        if (string.IsNullOrWhiteSpace(policyName))
+        {
+            return false; 
+        }
         var user = await _userManager.FindByIdAsync(userId);
 
         if (user == null)
@@ -67,8 +73,11 @@ public class IdentityService(
 
     public async Task<Result<AppUserDto>> GetUserByIdAsync(string userId)
     {
-        var user = await _userManager.FindByIdAsync(userId)
-            ?? throw new InvalidOperationException(nameof(userId));
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null)
+        {
+            return Error.NotFound("User_Not_Found", $"User with ID '{userId}' not found.");
+        }
 
         var roles = await _userManager.GetRolesAsync(user);
 
@@ -84,13 +93,23 @@ public class IdentityService(
         return user?.UserName;
     }
 
-    public async Task<Result<string>> CreateUserAsync(string userId, string userName, string password)
+    public async Task<Result<string>> CreateUserAsync(string userId, string userName, string password, string role)
     {
+        if (string.IsNullOrWhiteSpace(role))
+        {
+            return Error.Validation("Identity_Role_Required", "User role is required.");
+        }
+
+        if (!await _roleManager.RoleExistsAsync(role))
+        {
+            return Error.NotFound("Identity_Role_Not_Found", $"Role '{role}' does not exist.");
+        }
+
         var appUser = new AppUser
         {
             Id = userId,
             UserName = userName,
-            Email = $"{userName.ToLower()}@masar.local", // إيميل افتراضي لترضية شرط Identity
+            Email = $"{userName.ToLower()}@masar.local",
             EmailConfirmed = true
         };
 
@@ -100,6 +119,15 @@ public class IdentityService(
         {
             var errors = string.Join("; ", result.Errors.Select(e => e.Description));
             return Error.Conflict("Identity_Create_Failed", errors);
+        }
+
+        var roleResult = await _userManager.AddToRoleAsync(appUser, role);
+
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(appUser);
+            var roleErrors = string.Join("; ", roleResult.Errors.Select(e => e.Description));
+            return Error.Conflict("Identity_Add_Role_Failed", roleErrors);
         }
 
         return appUser.Id;

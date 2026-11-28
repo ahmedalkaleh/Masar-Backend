@@ -42,7 +42,7 @@ namespace Masar.Application.Features.Carriages.Commands.UpdateCarriage
 
                 request.TrainId,
                 request.CarriageNumber,
-                request.ClassType,
+                
                 request.TotalSeats);
 
             if (updatedCarriageResult.IsError)

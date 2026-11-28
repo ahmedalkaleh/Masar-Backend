@@ -18,15 +18,15 @@ namespace Masar.Domain.Bookings
                 "A booking with this reference already exists.");
 
 
-        public static Error PassengerIdRequired =>
+        public static Error UserIdRequired =>
             Error.Validation(
-                "Booking.PassengerIdRequired",
-                "Passenger ID is required.");
+                "Booking.UserIdRequired",
+                "User ID is required.");
 
-        public static Error PassengerNotFound =>
+        public static Error UserNotFound =>
             Error.NotFound(
-                "Booking.PassengerNotFound",
-                "Passenger with the specified ID was not found.");
+                "Booking.UserNotFound",
+                "User with the specified ID was not found.");
 
         public static Error TripIdRequired =>
             Error.Validation(

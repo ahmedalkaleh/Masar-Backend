@@ -1,6 +1,6 @@
 ﻿using Masar.Domain.Common;
 using Masar.Domain.Common.Results;
-using Masar.Domain.Passengers;
+using Masar.Domain.Users;
 using Masar.Domain.Stations;
 using Masar.Domain.Tickets;
 using Masar.Domain.Trips;
@@ -13,7 +13,7 @@ public partial class Booking : AuditableEntity
 {
     public string BookingReference { get; private set; } = null!;
 
-    public Guid PassengerId { get; private set; }
+    public Guid UserId { get; private set; }
 
     public Guid TripId { get; private set; }
 
@@ -35,7 +35,7 @@ public partial class Booking : AuditableEntity
 
     public virtual Station BoardingStation { get; private set; } = null!;
 
-    public virtual Passenger Passenger { get; private set; } = null!;
+    public virtual User User { get; private set; } = null!;
 
     public virtual ICollection<Ticket> Tickets { get; private set; } = new List<Ticket>();
 
@@ -46,7 +46,7 @@ public partial class Booking : AuditableEntity
     public Booking(
     Guid id,
     string bookingReference,
-    Guid passengerId,
+    Guid userId,
     Guid tripId,
     Guid boardingStationId,
     Guid alightingStationId,
@@ -56,13 +56,16 @@ public partial class Booking : AuditableEntity
         : base(id)
     {
         BookingReference = bookingReference;
-        PassengerId = passengerId;
+        UserId = userId;
         TripId = tripId;
         BoardingStationId = boardingStationId;
         AlightingStationId = alightingStationId;
         TotalPrice = totalPrice;
         ExpiresAt = expiresAt;
-
+        foreach (var ticket in tickets)
+        {
+            Tickets.Add(ticket);
+        }
         IsDelete = false;
         PaymentStatus = PaymentStatus.Pending;
     }
@@ -70,7 +73,7 @@ public partial class Booking : AuditableEntity
     public static Result<Booking> Create(
     Guid id,
     string bookingReference,
-    Guid passengerId,
+    Guid userId,
     Guid tripId,
     Guid boardingStationId,
     Guid alightingStationId,
@@ -83,9 +86,9 @@ public partial class Booking : AuditableEntity
             return BookingErrors.BookingReferenceRequired;
         }
 
-        if (passengerId == Guid.Empty)
+        if (userId == Guid.Empty)
         {
-            return BookingErrors.PassengerIdRequired;
+            return BookingErrors.UserIdRequired;
         }
 
         if (tripId == Guid.Empty)
@@ -129,7 +132,7 @@ public partial class Booking : AuditableEntity
         }
 
 
-        return new Booking(id, bookingReference, passengerId, tripId, boardingStationId, alightingStationId, totalPrice, expiresAt, tickets);
+        return new Booking(id, bookingReference, userId, tripId, boardingStationId, alightingStationId, totalPrice, expiresAt, tickets);
 
     }
 
@@ -203,6 +206,31 @@ public partial class Booking : AuditableEntity
         return Result.Updated;
 
     }
+    public Result<Updated> MarkAsPaid(DateTime paidAtUtc)
+    {
+        if (IsDelete)
+        {
+            return Error.Conflict("Booking.Deleted", "Deleted booking cannot be paid.");
+        }
 
+        if (PaymentStatus == PaymentStatus.Paid)
+        {
+            return Error.Conflict("Booking.AlreadyPaid", "Booking is already paid.");
+        }
+
+        if (PaymentStatus != PaymentStatus.Pending)
+        {
+            return Error.Conflict("Booking.InvalidPaymentStatus", "Only pending bookings can be paid.");
+        }
+
+        if (paidAtUtc >= ExpiresAt)
+        {
+            return Error.Conflict("Booking.Expired", "Booking reservation has expired.");
+        }
+
+        PaymentStatus = PaymentStatus.Paid;
+        PaidAt = paidAtUtc;
+        return Result.Updated;
+    }
 
 }

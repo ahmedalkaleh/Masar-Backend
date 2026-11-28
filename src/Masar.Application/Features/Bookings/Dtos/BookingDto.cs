@@ -11,7 +11,7 @@ namespace Masar.Application.Features.Bookings.Dtos
 
         public string BookingReference { get; set; } = string.Empty;
 
-        public Guid PassengerId { get;  set; }
+        public Guid UserId { get;  set; }
 
         public Guid TripId { get; set; }
 

@@ -53,8 +53,7 @@ public sealed class CreateTrainWithCompositionCommandValidator
             RuleFor(x => x.CarriageNumber)
                 .GreaterThanOrEqualTo(0);
 
-            RuleFor(x => x.ClassType)
-                .IsInEnum();
+           
 
             RuleFor(x => x.Seats)
                 .Must(seats => seats == null || seats.Count <= 500)

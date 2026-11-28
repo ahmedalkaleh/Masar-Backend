@@ -1,0 +1,33 @@
+﻿using Masar.Application.Features.Tickets.Commands.VerifyTicketBoarding;
+using Masar.Application.Features.Tickets.Dtos;
+using MediatR;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Masar.API.Controllers;
+
+[Route("api/Tickets")]
+[ApiController]
+public class TicketsController(ISender sender) : ApiController
+{
+
+
+    [HttpPost("verify-boarding")]
+    [ProducesResponseType(typeof(VerifyBoardingResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [EndpointSummary("Verifies a ticket QR hash during train boarding.")]
+    [EndpointDescription("Validates QR signature, checks payment status, prevents duplicate boarding, and marks ticket as boarded.")]
+    [EndpointName("VerifyTicketBoarding")]
+    public async Task<IActionResult> VerifyBoarding(
+        [FromBody] VerifyTicketBoardingCommand command,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(command, cancellationToken);
+        return result.Match(response => Ok(response), Problem);
+    }
+
+
+
+}

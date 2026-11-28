@@ -22,9 +22,7 @@ namespace Masar.Application.Features.Carriages.Commands.UpdateCarriage
                 .GreaterThan(0)
                 .WithMessage("Carriage number must be greater than 0.");
 
-            RuleFor(x => x.ClassType)
-                .IsInEnum()
-                .WithMessage("Seat type is invalid.");
+            
 
             RuleFor(x => x.TotalSeats)
                 .InclusiveBetween((short)1, (short)500)

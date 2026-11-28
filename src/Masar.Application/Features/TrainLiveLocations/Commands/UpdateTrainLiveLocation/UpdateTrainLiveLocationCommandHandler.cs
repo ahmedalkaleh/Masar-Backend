@@ -1,0 +1,155 @@
+﻿using Masar.Application.Common.Interfaces;
+using Masar.Domain.Common.Results;
+using Masar.Domain.TrainLiveLocations;
+using Masar.Domain.Trips;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+
+namespace Masar.Application.Features.TrainLiveLocations.Commands.UpdateTrainLiveLocation;
+
+public sealed class UpdateTrainLiveLocationCommandHandler(
+    IAppDbContext context,
+    ITrainLiveLocationNotifier notifier,
+    ILogger<UpdateTrainLiveLocationCommandHandler> logger)
+    : IRequestHandler<UpdateTrainLiveLocationCommand, Result<Updated>>
+{
+    private readonly IAppDbContext _context = context;
+    private readonly ITrainLiveLocationNotifier _notifier = notifier;
+    private readonly ILogger<UpdateTrainLiveLocationCommandHandler> _logger = logger;
+
+    public async Task<Result<Updated>> Handle(
+        UpdateTrainLiveLocationCommand request,
+        CancellationToken cancellationToken)
+    {
+        // 1. Find trip.
+        var trip = await _context.Trips
+            .Include(x => x.TripStops)
+            .FirstOrDefaultAsync(
+                x => x.Id == request.TripId,
+                cancellationToken);
+
+        if (trip is null)
+            return TrainLiveLocationErrors.TripNotFound;
+
+        // 2. Reject completed or cancelled trips.
+        if (trip.Status == TripStatus.Completed ||
+            trip.Status == TripStatus.Cancelled)
+        {
+            return TrainLiveLocationErrors.TripNotActive;
+        }
+
+        // 3. Validate optional route segment.
+        if (request.CurrentSegmentId.HasValue)
+        {
+            var segment = await _context.RouteSegments
+                .FirstOrDefaultAsync(
+                    x => x.Id == request.CurrentSegmentId.Value,
+                    cancellationToken);
+
+            if (segment is null)
+                return TrainLiveLocationErrors.SegmentNotFound;
+
+            var orderedStationIds = new List<Guid>
+            {
+                trip.OriginStationId
+            };
+
+            orderedStationIds.AddRange(
+                trip.TripStops
+                    .Where(x => !x.IsDelete)
+                    .OrderBy(x => x.StopOrder)
+                    .Select(x => x.StationId));
+
+            orderedStationIds.Add(trip.DestinationStationId);
+
+            var segmentBelongsToTrip = false;
+
+            for (var i = 0; i < orderedStationIds.Count - 1; i++)
+            {
+                var firstStationId = orderedStationIds[i];
+                var secondStationId = orderedStationIds[i + 1];
+
+                if (
+                    (segment.FirstStationId == firstStationId &&
+                     segment.SecondStationId == secondStationId) ||
+                    (segment.FirstStationId == secondStationId &&
+                     segment.SecondStationId == firstStationId))
+                {
+                    segmentBelongsToTrip = true;
+                    break;
+                }
+            }
+
+            if (!segmentBelongsToTrip)
+                return TrainLiveLocationErrors.SegmentNotInTrip;
+        }
+
+        // 4. Create new location record.
+        var lastUpdatedUtc = DateTime.UtcNow;
+
+        var locationResult = TrainLiveLocation.Create(
+            Guid.NewGuid(),
+            trip.Id,
+            request.CurrentSegmentId,
+            request.Latitude,
+            request.Longitude,
+            request.SpeedKmh,
+            request.DelayMinutes,
+            lastUpdatedUtc);
+
+        if (locationResult.IsError)
+            return locationResult.Errors;
+
+        // 5. Update trip status on first location update.
+        if (trip.Status == TripStatus.Scheduled)
+        {
+            trip.Status = TripStatus.OnTheWay;
+        }
+
+        // 6. Add new location record.
+        await _context.TrainLiveLocations.AddAsync(
+            locationResult.Value,
+            cancellationToken);
+
+        // 7. Save everything before broadcasting.
+        await _context.SaveChangesAsync(cancellationToken);
+
+        // 8. Create broadcast message.
+        var message = new LiveLocationUpdateMessage(
+            trip.Id,
+            request.CurrentSegmentId,
+            request.Latitude,
+            request.Longitude,
+            request.SpeedKmh,
+            request.DelayMinutes,
+            lastUpdatedUtc);
+
+        // 9. Broadcast to clients watching this trip.
+        try
+        {
+            await _notifier.NotifyLocationUpdatedAsync(
+                message,
+                cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            // The location was already saved successfully.
+            // A broadcast failure must not make the API report
+            // that the database update itself failed.
+            _logger.LogError(
+                ex,
+                "Failed to broadcast live location for Trip {TripId}",
+                trip.Id);
+        }
+
+        // 10. Log successful operation.
+        _logger.LogInformation(
+            "Live location updated for Trip {TripId}. Latitude: {Latitude}, Longitude: {Longitude}",
+            trip.Id,
+            request.Latitude,
+            request.Longitude);
+
+        return Result.Updated;
+    }
+}

@@ -11,9 +11,9 @@ namespace Masar.Application.Features.Bookings.Commands.CreateBooking
     public sealed record CreateBookingCommand : IRequest<Result<BookingDto>>
     {
         /// <summary>
-        /// The passenger making the booking.
+        /// The user making the booking.
         /// </summary>
-        public Guid PassengerId { get; init; }
+        public Guid UserId { get; init; }
 
         /// <summary>
         /// The trip for which the booking is made.
@@ -21,12 +21,12 @@ namespace Masar.Application.Features.Bookings.Commands.CreateBooking
         public Guid TripId { get; init; }
 
         /// <summary>
-        /// The station where the passenger boards the train.
+        /// The station where the user boards the train.
         /// </summary>
         public Guid BoardingStationId { get; init; }
 
         /// <summary>
-        /// The station where the passenger leaves the train.
+        /// The station where the user leaves the train.
         /// </summary>
         public Guid AlightingStationId { get; init; }
 

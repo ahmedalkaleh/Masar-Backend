@@ -11,7 +11,10 @@ namespace Masar.Domain.Trips
             Error.Validation(
             "Trip.TrainIdRequired",
             "TrainId is required.");
-
+        public static Error TrainNotFound =>
+            Error.NotFound(
+                "Trip.TrainNotFound",
+                "Train with the specified ID was not found.");
         public static Error OriginStationIdRequired =>
             Error.Validation(
                 "Trip.OriginStationIdRequired",
