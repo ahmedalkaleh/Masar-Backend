@@ -22,11 +22,7 @@ namespace Masar.Application.Features.Carriages.Commands.CreateCarriage
         /// </summary>
         public int CarriageNumber { get; init; }
 
-        /// <summary>
-        /// The class type of the carriage.
-        /// Length: Between 2 and 50.
-        /// </summary>
-        public ClassType ClassType { get; init; }
+        
 
         /// <summary>
         /// The total number of seats available in the carriage.
@@ -35,3 +31,4 @@ namespace Masar.Application.Features.Carriages.Commands.CreateCarriage
         public short TotalSeats { get; init; }
     }
 }
+ 

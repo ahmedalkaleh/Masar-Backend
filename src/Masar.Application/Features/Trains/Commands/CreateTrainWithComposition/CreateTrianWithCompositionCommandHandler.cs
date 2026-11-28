@@ -78,7 +78,7 @@ public sealed class CreateTrainWithCompositionCommandHandler(
                 carriageId,
                 trainId,
                 carriageInput.CarriageNumber,
-                carriageInput.ClassType,
+                
                 totalSeats);
 
             if (carriageResult.IsError)

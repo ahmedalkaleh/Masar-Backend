@@ -16,7 +16,7 @@ namespace Masar.Application.Features.Carriages.Mappers
                 CarriageId = carriage.Id,
                 TrainId = carriage.TrainId,
                 CarriageNumber = carriage.CarriageNumber,
-                ClassType = carriage.ClassType,
+                
                 TotalSeats = carriage.TotalSeats
             };
         }

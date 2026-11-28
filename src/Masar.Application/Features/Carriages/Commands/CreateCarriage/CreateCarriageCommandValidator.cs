@@ -17,9 +17,7 @@ namespace Masar.Application.Features.Carriages.Commands.CreateCarriage
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("Carriage number cannot be negative.");
 
-            RuleFor(x => x.ClassType)
-                .IsInEnum()
-                .WithMessage("Seat type is invalid.");
+            
 
             RuleFor(x => x.TotalSeats)
                 .InclusiveBetween((short)1, (short)500)

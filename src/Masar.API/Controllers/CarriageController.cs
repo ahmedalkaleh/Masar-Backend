@@ -1,9 +1,11 @@
 ﻿using Masar.Application.Features.Carriages.Commands.CreateCarriage;
+using Masar.Application.Features.Carriages.Commands.CreateCarriageWithSeats;
 using Masar.Application.Features.Carriages.Commands.UpdateCarriage;
 using Masar.Application.Features.Carriages.Dtos;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-
+using Masar.Application.Features.Carriages.Queries.GetCarriageWithSeats; 
 namespace Masar.API.Controllers
 {
     [Route("api/Carriages")]
@@ -21,7 +23,24 @@ namespace Masar.API.Controllers
             var result = await sender.Send(request, cancellationToken);
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
+        [HttpPost("with-seats")]
+        [Authorize(Roles = "Admin")]
+        [ProducesResponseType(typeof(CarriageDto), StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        public async Task<IActionResult> CreateCarriageWithSeats(
+    [FromBody] CreateCarriageWithSeatsCommand command,
+    CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(command, cancellationToken);
 
+            return result.Match(
+                response => StatusCode(StatusCodes.Status201Created, response),
+                Problem);
+        }
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(CarriageDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -33,11 +52,28 @@ namespace Masar.API.Controllers
         {
 
             var command = new UpdateCarriageCommand{CarriageID = id, TrainId = request.TrainId, CarriageNumber = request.CarriageNumber,
-                ClassType = request.ClassType, TotalSeats = request.TotalSeats };
+                 TotalSeats = request.TotalSeats };
 
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+        [HttpGet("{carriageId:guid}/with-seats")]
+        [ProducesResponseType(typeof(CarriageWithSeatsDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Gets a Carriage with its seats.")]
+        [EndpointDescription("Retrieves a specific carriage along with all active seats inside it.")]
+        [EndpointName("GetCarriageWithSeats")]
+        public async Task<IActionResult> GetCarriageWithSeats(
+        Guid carriageId,
+        CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new GetCarriageWithSeatsQuery(carriageId), cancellationToken);
 
+            return result.Match(
+                response => Ok(response),
+                Problem);
+        }
     }
 }

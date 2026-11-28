@@ -3,12 +3,10 @@ using Masar.Domain.Bookings;
 using Masar.Domain.Carriages;
 using Masar.Domain.Common;
 using Masar.Domain.Identity;
-using Masar.Domain.Passengers;
 using Masar.Domain.Persons;
 using Masar.Domain.RouteSegments;
 using Masar.Domain.RouteTemplates;
 using Masar.Domain.RouteTemplateStops;
-using Masar.Domain.SavedPassengers;
 using Masar.Domain.Seats;
 using Masar.Domain.Stations;
 using Masar.Domain.SystemAuditLogs;
@@ -41,13 +39,9 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
     public virtual DbSet<Carriage> Carriages { get; set; }
 
-    public virtual DbSet<Passenger> Passengers { get; set; }
-
     public virtual DbSet<Person> Persons { get; set; }
 
     public virtual DbSet<RouteSegment> RouteSegments { get; set; }
-
-    public virtual DbSet<SavedPassenger> SavedPassengers { get; set; }
 
     public virtual DbSet<Seat> Seats { get; set; }
 
@@ -95,7 +89,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .HasMaxLength(12)
                 .IsUnicode(false);
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Bookings__CreatedAt__45F365D3");
-            entity.Property(e => e.PassengerId).HasColumnName("PassengerID");
+            entity.Property(e => e.UserId).HasColumnName("UserID");
             entity.Property(e => e.PaymentStatus).HasConversion<string>()
                 .HasMaxLength(15)
                 .IsUnicode(false)
@@ -119,10 +113,10 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK__Bookings__Boardi__6EF57B66");
 
-            entity.HasOne(d => d.Passenger).WithMany(p => p.Bookings)
-                .HasForeignKey(d => d.PassengerId)
+            entity.HasOne(d => d.User).WithMany(p => p.Bookings)
+                .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
-                .HasConstraintName("FK__Bookings__PassengerID__6D0D32F4");
+                .HasConstraintName("FK__Bookings__UserID__6D0D3287");
 
             entity.HasOne(d => d.Trip).WithMany(p => p.Bookings)
                 .HasForeignKey(d => d.TripId)
@@ -142,16 +136,11 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
             entity.HasIndex(e => new { e.TrainId, e.CarriageNumber }, "UQ_Train_Carriage").IsUnique();
 
-            entity.Property(e => e.ClassType)
-                .HasMaxLength(20)
-                .IsUnicode(false);
+           
             entity.Property(e => e.TrainId).HasColumnName("TrainID");
             entity.Property(e => e.TotalSeats).HasColumnType("SMALLINT");
 
-            entity.Property(e => e.ClassType).HasConversion<string>()
-                .HasMaxLength(15)
-                .IsUnicode(false)
-                .HasDefaultValue(ClassType.Economy);
+            
 
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Carriages__CreatedAt__45F365D3");
@@ -168,16 +157,6 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
             // Global query filter to exclude soft-deleted entities
             entity.HasQueryFilter(x => x.IsDelete == false);
-
-        });
-
-        modelBuilder.Entity<Passenger>(entity =>
-        {
-            entity.HasKey(e => e.Id).HasName("PK_Customer");
-
-            entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Passengers__CreatedAt__45F365D3");
-            entity.Property(e => e.PersonId).HasColumnName("PersonID");
 
         });
 
@@ -295,24 +274,6 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
 
 
-        modelBuilder.Entity<SavedPassenger>(entity =>
-        {
-            entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
-
-            entity.Property(e => e.Fullname).HasMaxLength(150);
-            entity.Property(e => e.NationalId)
-                .HasMaxLength(10)
-                .IsUnicode(false)
-                .HasColumnName("NationalID");
-            entity.Property(e => e.PassengerId).HasColumnName("PassengerId");
-            entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__SavedPassengers__CreatedAt__45F365D3");
-
-
-            entity.HasOne(d => d.Passenger).WithMany(p => p.SavedPassengers)
-                  .HasForeignKey(d => d.PassengerId);
-
-        });
-
         modelBuilder.Entity<Seat>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Seats__311713D35FB839DB");
@@ -354,9 +315,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .IsUnicode(false);
 
 
-            entity.Property(e => e.Type)
-                .HasConversion< string>()
-                .HasMaxLength(30);
+          
 
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Stations__CreatedAt__45F365D3");
@@ -472,7 +431,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.HasQueryFilter(x => x.IsDelete == false);
 
         });
-
+        
         modelBuilder.Entity<TrainLiveLocation>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__TrainLiv__A58A3418F1E17E41");

@@ -1,5 +1,4 @@
-﻿
-using Masar.Application.Common.Interfaces;
+﻿using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Seats.Dtos;
 using Masar.Domain.Bookings;
 using Masar.Domain.Carriages;
@@ -30,7 +29,7 @@ public sealed class SeatAvailabilityService(
             .AsNoTracking()
             .Include(t => t.TripStops)
             .FirstOrDefaultAsync(
-                t => t.Id == tripId,
+                t => t.Id == tripId && !t.IsDelete,
                 cancellationToken);
 
         if (trip is null ||
@@ -45,8 +44,6 @@ public sealed class SeatAvailabilityService(
             .OrderBy(s => s.StopOrder)
             .ToList();
 
-        // Origin = 0, intermediate stops = 1..N,
-        // destination = N + 1.
         var stationOrder = new Dictionary<Guid, int>
         {
             [trip.OriginStationId] = 0
@@ -54,8 +51,6 @@ public sealed class SeatAvailabilityService(
 
         for (var i = 0; i < stops.Count; i++)
         {
-            // This implementation assumes stop orders are
-            // consecutive: 1, 2, 3, ...
             if (stops[i].StopOrder != i + 1)
                 return null;
 
@@ -63,7 +58,6 @@ public sealed class SeatAvailabilityService(
                     stops[i].StationId,
                     stops[i].StopOrder))
             {
-                // A station must not occur twice on this trip.
                 return null;
             }
         }
@@ -102,6 +96,8 @@ public sealed class SeatAvailabilityService(
 
         return _context.Tickets
             .Where(ticket =>
+                !ticket.IsDelete &&
+                !ticket.Booking.IsDelete &&
                 ticket.SeatId == seatId &&
                 ticket.StartStopOrder < end &&
                 start < ticket.EndStopOrder &&
@@ -141,7 +137,7 @@ public sealed class SeatAvailabilityService(
                     seat.Id == seatId &&
                     seat.IsActive &&
                     seat.Carriage.Train.Trips.Any(
-                        trip => trip.Id == tripId),
+                        trip => trip.Id == tripId && !trip.IsDelete),
                 cancellationToken);
 
         if (!seatBelongsToTrip)
@@ -179,9 +175,11 @@ public sealed class SeatAvailabilityService(
             .Where(seat =>
                 seat.IsActive &&
                 seat.Carriage.Train.Trips.Any(
-                    trip => trip.Id == tripId))
+                    trip => trip.Id == tripId && !trip.IsDelete))
             .Where(seat =>
                 !_context.Tickets.Any(ticket =>
+                    !ticket.IsDelete &&
+                    !ticket.Booking.IsDelete &&
                     ticket.SeatId == seat.Id &&
                     ticket.StartStopOrder < bounds.End &&
                     bounds.Start < ticket.EndStopOrder &&
@@ -203,8 +201,7 @@ public sealed class SeatAvailabilityService(
                 seat.RowNumber,
                 seat.ColumnNumber,
                 seat.SeatType,
-                seat.Carriage.CarriageNumber,
-                seat.Carriage.ClassType))
+                seat.Carriage.CarriageNumber))
             .ToListAsync(cancellationToken);
 
         return seats;

@@ -28,7 +28,6 @@ namespace Masar.Application.Features.Trains.Queries.GetWithCarriagesById
                         CarriageId = x.Id,
                         TrainId = x.Id,
                         CarriageNumber = x.CarriageNumber,
-                        ClassType = x.ClassType,
                         TotalSeats = x.TotalSeats,
                     }).ToList()
                 }).FirstOrDefaultAsync(x => x.TrainID == query.Id, cancellationToken);

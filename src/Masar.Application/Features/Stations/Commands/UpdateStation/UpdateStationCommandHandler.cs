@@ -26,7 +26,7 @@ namespace Masar.Application.Features.Stations.Commands.UpdateStation
             }
 
             var updatedStationResult = station.Update(
-                request.NameAr, request.NameEn, request.Type, request.Latitude,
+                request.NameAr, request.NameEn,  request.Latitude,
                 request.Longitude, request.Governorate, request.CustomsDelayMinutes);
 
             if(updatedStationResult.IsError)

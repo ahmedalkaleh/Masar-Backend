@@ -13,7 +13,7 @@ namespace Masar.Application.Features.Carriages.Dtos
 
         public int CarriageNumber { get; set; }
 
-        public ClassType ClassType { get; set; }
+       
 
         public short TotalSeats { get; set; }
     }

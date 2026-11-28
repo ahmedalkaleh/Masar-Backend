@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Masar.Domain.Trips;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -17,6 +18,7 @@ namespace Masar.Application.Features.Trips.Dtos
 
         public DateTime DepartureTime { get; set; }
         public DateTime EstimatedArrivalTime { get; set; }
+        public TripStatus Status { get; init; }
         public List<TripStopDetailsDto> TripStops { get; set; } = null!;
     }
 

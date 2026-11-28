@@ -13,7 +13,6 @@ public partial class Carriage : AuditableEntity
 
     public int CarriageNumber { get; private set; }
 
-    public ClassType ClassType { get; private set; }
 
     public short TotalSeats { get; private set; }
 
@@ -30,13 +29,11 @@ public partial class Carriage : AuditableEntity
     Guid id,
     Guid trainId,
     int carriageNumber,
-    ClassType classType,
     short totalSeats)
         :base(id)
     {
         TrainId = trainId;
         CarriageNumber = carriageNumber;
-        ClassType = classType;
         TotalSeats = totalSeats;
 
         IsDelete = false;
@@ -46,7 +43,6 @@ public partial class Carriage : AuditableEntity
     Guid id,
     Guid trainId,
     int carriageNumber,
-    ClassType classType,
     short totalSeats)
     {
         if(trainId == Guid.Empty)
@@ -58,22 +54,17 @@ public partial class Carriage : AuditableEntity
         {
             return CarriageErrors.InvalidCarriageNumber;
         }
-
-        if (!Enum.IsDefined(typeof(ClassType), classType))
-        {
-            return CarriageErrors.InvalidClassType;
-        }
         if (totalSeats < 0 || totalSeats > 500)
         {
             return CarriageErrors.InvalidTotalSeats;
         }
 
-        return new Carriage(id, trainId, carriageNumber, classType, totalSeats);
+        return new Carriage(id, trainId, carriageNumber, totalSeats);
 
     }
 
 
-    public Result<Updated> Update(Guid trainId,int carriageNumber,ClassType classType,short totalSeats)
+    public Result<Updated> Update(Guid trainId,int carriageNumber,short totalSeats)
     {
         if (trainId == Guid.Empty)
         {
@@ -85,10 +76,7 @@ public partial class Carriage : AuditableEntity
             return CarriageErrors.InvalidCarriageNumber;
         }
 
-        if (!Enum.IsDefined(typeof(ClassType), classType))
-        {
-            return CarriageErrors.InvalidClassType;
-        }
+        
 
         if (totalSeats <= 0)
         {
@@ -97,7 +85,6 @@ public partial class Carriage : AuditableEntity
 
         TrainId = trainId;
         CarriageNumber = carriageNumber;
-        ClassType = classType;
         TotalSeats = totalSeats;
 
         return Result.Updated;
