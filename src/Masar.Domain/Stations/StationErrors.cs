@@ -59,5 +59,21 @@ namespace Masar.Domain.Stations
             Error.NotFound(
                 "Station.NotFound",
                 "Station with the specified ID was not found.");
+
+        public static Error DuplicateArabicName =>
+            Error.Conflict(
+                "Station.DuplicateArabicName",
+                "A Station with the Arabic name already exists in this governorate.");
+
+        public static Error DuplicateEnglishName =>
+            Error.Conflict(
+                "Station.DuplicateArabicName",
+                "A Station with the English name already exists in this governorate.");
+
+        public static Error DuplicateCoordinates =>
+            Error.Conflict(
+                "Station.DuplicateCoordinates",
+                "A Station with the same latitude and longitude already exists.");
+
     }
 }
