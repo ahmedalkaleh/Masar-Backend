@@ -30,7 +30,7 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
                 _logger.LogWarning("User creation aborted. Person with ID {PersonId} was not found.", command.PersonId);
                 return Error.NotFound("Person_Not_Found", $"Person with ID {command.PersonId} was not found.");
             }
-
+            
             // 2. التحقق المسبق من عدم وجود مستخدم مرتبط بهذا الشخص
             var userExists = await _context.Users.AnyAsync(u => u.PersonId == command.PersonId, cancellationToken);
             if (userExists)
@@ -54,10 +54,12 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
             }
 
             // 4. إنشاء المستخدم في Identity عبر IIdentityService بدلاً من UserManager المباشر
+            // 4. إنشاء المستخدم في Identity مع إسناد الدور
             var identityResult = await _identityService.CreateUserAsync(
                 newGuid.ToString(),
                 command.Username.Trim(),
-                command.Password);
+                command.Password,
+                command.Role.ToString());
 
             if (identityResult.IsError)
             {

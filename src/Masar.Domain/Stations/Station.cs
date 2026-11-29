@@ -19,7 +19,7 @@ public partial class Station : AuditableEntity
 
     public string NameEn { get; private set; } = null!;
 
-    public StationType Type { get; private set; }
+   
 
     public decimal Latitude { get; private set; }
 
@@ -59,7 +59,7 @@ public partial class Station : AuditableEntity
     Guid id,
     string nameAr,
     string nameEn,
-    StationType type,
+    
     decimal latitude,
     decimal longitude,
     string governorate,
@@ -68,7 +68,6 @@ public partial class Station : AuditableEntity
     {
         NameAr = nameAr;
         NameEn = nameEn;
-        Type = type;
         Latitude = latitude;
         Longitude = longitude;
         Governorate = governorate;
@@ -83,7 +82,6 @@ public partial class Station : AuditableEntity
     Guid id,
     string nameAr,
     string nameEn,
-    StationType type,
     decimal latitude,
     decimal longitude,
     string governorate,
@@ -111,11 +109,7 @@ public partial class Station : AuditableEntity
             errorsList.Add(StationErrors.InvalidNameEn);
         }
 
-        if (!Enum.IsDefined(typeof(StationType), type))
-        {
-            errorsList.Add(StationErrors.InvalidStationType);
-        }
-
+      
         if (latitude < -90 || latitude > 90)
         {
             errorsList.Add(StationErrors.InvalidLatitude);
@@ -146,14 +140,14 @@ public partial class Station : AuditableEntity
             return errorsList;
         }
 
-        return new Station(id, nameAr, nameEn, type, latitude, longitude, governorate, customsDelayMinutes);
+        return new Station(id, nameAr, nameEn, latitude, longitude, governorate, customsDelayMinutes);
 
     }
 
     public Result<Updated> Update(
     string nameAr,
     string nameEn,
-    StationType type,
+    
     decimal latitude,
     decimal longitude,
     string governorate,
@@ -181,10 +175,7 @@ public partial class Station : AuditableEntity
             errorsList.Add(StationErrors.InvalidNameEn);
         }
 
-        if (!Enum.IsDefined(typeof(StationType), type))
-        {
-            errorsList.Add(StationErrors.InvalidStationType);
-        }
+        
 
         if (latitude < -90 || latitude > 90)
         {
@@ -218,7 +209,6 @@ public partial class Station : AuditableEntity
 
         NameAr = nameAr;
         NameEn = nameEn;
-        Type = type;
         Latitude = latitude;
         Longitude = longitude;
         Governorate = governorate;

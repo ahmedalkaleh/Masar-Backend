@@ -42,7 +42,7 @@ namespace Masar.API.Controllers
                 StationID = id,
                 NameAr = request.NameAr,
                 NameEn = request.NameEn,
-                Type = request.Type,
+               
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 Governorate = request.Governorate,

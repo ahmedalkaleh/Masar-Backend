@@ -4,11 +4,10 @@ using Masar.Application.Common.Interfaces;
 using Masar.Infrastructure.Context;
 using Masar.Infrastructure.Identity;
 using Masar.Infrastructure.Services;
-using MechanicShop.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
-
+using Masar.API.Hubs;
 var builder = WebApplication.CreateBuilder(args);
 
 // ============================================================
@@ -74,7 +73,15 @@ builder.Services.AddControllers();
 
 builder.Services.AddApplicationServices();
 
+// ============================================================
+// SignalR - Live Train Tracking
+// ============================================================
 
+builder.Services.AddSignalR();
+
+builder.Services.AddScoped<
+    ITrainLiveLocationNotifier,
+    TrainLiveLocationNotifier>();
 // ============================================================
 // 7. Current User
 // ============================================================
@@ -166,6 +173,16 @@ builder.Services.AddCors(options =>
 // ============================================================
 // 11. Build Application
 // ============================================================
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowFrontend", policy =>
+    {
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+});
 
 
 var app = builder.Build();
@@ -190,7 +207,6 @@ else
 // ============================================================
 // 13. CORS
 // ============================================================
-app.UseCors("AllowFrontend");
 
 // ============================================================
 // 13. HTTPS
@@ -209,11 +225,12 @@ app.UseAuthorization();
 
 
 // ============================================================
-// 15. Controllers
+// 15. Controllers  & SignalR Hubs
 // ============================================================
 
 app.MapControllers();
-
+app.MapHub<TrainLiveLocationHub>(
+    "/hubs/train-live-location");
 
 // ============================================================
 // 16. Run

@@ -179,6 +179,38 @@ public partial class Trip : AuditableEntity
     }
 
 
+    public Result<Updated> Reschedule(
+    DateTime newDepartureTime,
+    DateTime newEstimatedArrivalTime,
+    IReadOnlyList<(Guid StopId, DateTime ScheduledArrival, int DwellTimeMinutes)> updatedStops)
+    {
+        if (Status == TripStatus.Completed || Status == TripStatus.Cancelled || IsDelete)
+        {
+            return Error.Conflict("Trip.CannotReschedule", "Completed, cancelled, or deleted trips cannot be rescheduled.");
+        }
 
+        if (newDepartureTime < DateTime.UtcNow)
+        {
+            return TripErrors.DepartureTimeInPast;
+        }
+
+        if (newEstimatedArrivalTime <= newDepartureTime)
+        {
+            return TripErrors.EstimatedArrivalBeforeDeparture;
+        }
+
+        foreach (var stopUpdate in updatedStops)
+        {
+            var stop = TripStops.FirstOrDefault(s => s.Id == stopUpdate.StopId);
+            if (stop is not null)
+            {
+                stop.Reschedule(stopUpdate.ScheduledArrival, stopUpdate.DwellTimeMinutes);
+            }
+        }
+
+        DepartureTime = newDepartureTime;
+        EstimatedArrivalTime = newEstimatedArrivalTime;
+        return Result.Updated;
+    }
 
 }

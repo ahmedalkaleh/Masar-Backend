@@ -12,7 +12,7 @@ namespace Masar.Application.Features.Stations.Dtos
 
         public string NameEn { get; set; } = String.Empty;
 
-        public StationType Type { get; set; }
+        
 
         public decimal Latitude { get; set; }
 

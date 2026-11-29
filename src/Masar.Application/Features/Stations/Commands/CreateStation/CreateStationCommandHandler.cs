@@ -34,7 +34,7 @@ namespace Masar.Application.Features.Stations.Commands.CreateStation
             }
 
             var createStationResult = Masar.Domain.Stations.Station.Create(Guid.NewGuid(), command.NameAr, command.NameEn,
-                command.Type, command.Latitude, command.Longitude, command.Governorate, command.CustomsDelayMinutes);
+                 command.Latitude, command.Longitude, command.Governorate, command.CustomsDelayMinutes);
 
 
             if(createStationResult.IsError)

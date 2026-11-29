@@ -24,7 +24,7 @@ namespace Masar.Application.Features.Stations.Queries.GetById
                     NameAr = x.NameAr,
                     NameEn = x.NameEn,
                     Governorate = x.Governorate,
-                    Type = x.Type,
+                    
                     Latitude = x.Latitude,
                     Longitude = x.Longitude,
                     CustomsDelayMinutes = x.CustomsDelayMinutes

@@ -111,4 +111,17 @@ public partial class TripStop : AuditableEntity
 
         return Result.Updated;
     }
+    public Result<Updated> Reschedule(DateTime scheduledArrival, int dwellTimeMinutes)
+    {
+        if (dwellTimeMinutes < 0)
+        {
+            return TripStopErrors.NegativeDwellTimeMinutes;
+        }
+
+        ScheduledArrival = scheduledArrival;
+        DwellTimeMinutes = dwellTimeMinutes;
+        ScheduledDeparture = ScheduledArrival.AddMinutes(DwellTimeMinutes);
+
+        return Result.Updated;
+    }
 }

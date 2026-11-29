@@ -3,11 +3,10 @@ using System.Collections.Generic;
 using System.Text;
 using Masar.Domain.Bookings;
 using Masar.Domain.Carriages;
-using Masar.Domain.Passengers;
+using Masar.Domain.Users;
 using Masar.Domain.Persons;
 using Masar.Domain.Identity;
 using Masar.Domain.RouteSegments;
-using Masar.Domain.SavedPassengers;
 using Masar.Domain.Seats;
 using Masar.Domain.Stations;
 using Masar.Domain.SystemAuditLogs;
@@ -27,10 +26,8 @@ namespace Masar.Application.Common.Interfaces
     {
         public DbSet<Booking> Bookings { get; }
         public DbSet<Carriage> Carriages { get; }
-        public DbSet<Passenger> Passengers { get; }
         public DbSet<Person> Persons { get; }
         public DbSet<RouteSegment> RouteSegments { get; }
-        public DbSet<SavedPassenger> SavedPassengers { get; }
         public DbSet<Seat> Seats { get; }
         public DbSet<Station> Stations { get; }
         public DbSet<SystemAuditLog> SystemAuditLogs { get; }

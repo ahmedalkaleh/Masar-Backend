@@ -1,12 +1,7 @@
 ﻿using Masar.Domain.Bookings;
 using Masar.Domain.Common;
 using Masar.Domain.Common.Results;
-using Masar.Domain.Passengers;
 using Masar.Domain.Seats;
-using Masar.Domain.Trips;
-using System;
-using System.Collections.Generic;
-
 namespace Masar.Domain.Tickets;
 
 public partial class Ticket : AuditableEntity
@@ -161,6 +156,34 @@ public partial class Ticket : AuditableEntity
 
         return Result.Updated;
 
+    }
+    public void ConfirmAndAssignQrHash(string qrHash)
+    {
+        QrcodeHash = qrHash;
+        Status = TicketStatus.Confirmed; // أو حسب الـ Enum لديك
+    }
+    public Result<Updated> MarkAsBoarded(DateTime boardedAtUtc)
+    {
+        if (IsDelete)
+        {
+            return Error.Conflict("Ticket.Deleted", "Ticket is deleted.");
+        }
+
+        if (Status == TicketStatus.Cancelled)
+        {
+            return Error.Conflict("Ticket.Cancelled", "Cancelled ticket cannot be used.");
+        }
+
+        if (IsUsed)
+        {
+            return Error.Conflict("Ticket.AlreadyUsed", "Ticket has already been used for boarding.");
+        }
+
+        IsUsed = true;
+        BoardedAt = boardedAtUtc;
+        Status = TicketStatus.Used; // أو ابقِها Confirmed إذا كنت تفصل الحالة عن IsUsed
+
+        return Result.Updated;
     }
 
 }

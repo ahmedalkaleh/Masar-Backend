@@ -32,7 +32,7 @@ namespace Masar.Application.Features.Carriages.Commands.CreateCarriage
                 return CarriageErrors.TrainNotFound;
             }
 
-            var createCarriageResult = Masar.Domain.Carriages.Carriage.Create(Guid.NewGuid(), command.TrainId, command.CarriageNumber, command.ClassType, command.TotalSeats);
+            var createCarriageResult = Masar.Domain.Carriages.Carriage.Create(Guid.NewGuid(), command.TrainId, command.CarriageNumber,command.TotalSeats);
 
             if(createCarriageResult.IsError)
             {

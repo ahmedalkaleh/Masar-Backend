@@ -14,7 +14,11 @@ public interface IIdentityService
     Task<Result<AppUserDto>> GetUserByIdAsync(string userId);
 
     Task<string?> GetUserNameAsync(string userId);
-    Task<Result<string>> CreateUserAsync(string userId, string userName, string password);
+    Task<Result<string>> CreateUserAsync(
+     string userId,
+     string userName,
+     string password,
+     string role);
     Task<Result<bool>> UpdatePasswordAsync(string userId, string newPassword);
     Task<Result<bool>> DeleteUserAsync(string userId);
 }

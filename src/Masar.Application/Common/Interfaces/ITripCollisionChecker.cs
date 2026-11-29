@@ -16,6 +16,7 @@ namespace Masar.Application.Common.Interfaces
         List<SegmentOccupancy> newTripOccupancies,
         DateTime overallStartTime,
         DateTime overallEndTime,
-        CancellationToken ct);
+        CancellationToken ct,
+        Guid? excludeTripId = null);
     }
 }

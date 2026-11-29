@@ -8,28 +8,34 @@ using Masar.Domain.TripStops;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Masar.Application.Features.Trips.Commands.CreateTrip
 {
     public class CreateTripCommandHandler(
         ILogger<CreateTripCommandHandler> logger,
-        IAppDbContext context, ITripCollisionChecker collisionChecker) : IRequestHandler<CreateTripCommand, Result<TripDto>>
+        IAppDbContext context,
+        ITripCollisionChecker collisionChecker) : IRequestHandler<CreateTripCommand, Result<TripDto>>
     {
-        ILogger<CreateTripCommandHandler> _logger = logger;
-        IAppDbContext _context = context;
-        ITripCollisionChecker _collisionChecker = collisionChecker;
+        private readonly ILogger<CreateTripCommandHandler> _logger = logger;
+        private readonly IAppDbContext _context = context;
+        private readonly ITripCollisionChecker _collisionChecker = collisionChecker;
+
         public async Task<Result<TripDto>> Handle(CreateTripCommand command, CancellationToken ct)
         {
-            var existingTrain = await _context.Trains.FindAsync(new object[] { command.TrainId }, ct);
-            if (existingTrain == null || existingTrain.IsDelete)
+            var existingTrain = await _context.Trains
+                .AsNoTracking()
+                .FirstOrDefaultAsync(t => t.Id == command.TrainId && !t.IsDelete, ct);
+
+            if (existingTrain == null)
             {
                 _logger.LogWarning("Trip creation aborted: Train with ID '{TrainId}' not found.", command.TrainId);
                 return TripErrors.TripNotFound;
+            }
+
+            if (existingTrain.MaxSpeedKmh <= 0)
+            {
+                _logger.LogWarning("Trip creation aborted: Train '{TrainId}' has invalid MaxSpeedKmh '{Speed}'.", command.TrainId, existingTrain.MaxSpeedKmh);
+                return Error.Validation("Train.InvalidSpeed", "Train maximum speed must be greater than zero.");
             }
 
             var routeTemplate = await _context.RouteTemplates
@@ -43,81 +49,125 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
                 return TripErrors.RouteTemplateNotFound;
             }
 
-            DateTime currentDeparture = command.DepartureTime;
-            var calculatedStops = new List<TripStop>();
+            // --- التحقق من تسلسل رحلات القطار وموقع انطلاقه ---
+            var lastTrainTrip = await _context.Trips
+                .AsNoTracking()
+                .Where(t =>
+                    t.TrainId == command.TrainId &&
+                    !t.IsDelete &&
+                    t.Status != TripStatus.Cancelled)
+                .OrderByDescending(t => t.EstimatedArrivalTime)
+                .ThenByDescending(t => t.DepartureTime)
+                .FirstOrDefaultAsync(ct);
+
+            if (lastTrainTrip != null)
+            {
+                if (command.DepartureTime < lastTrainTrip.EstimatedArrivalTime)
+                {
+                    _logger.LogWarning(
+                        "Trip creation aborted: Train '{TrainId}' departure '{DepartureTime}' is earlier than last trip arrival '{LastArrivalTime}'.",
+                        command.TrainId,
+                        command.DepartureTime,
+                        lastTrainTrip.EstimatedArrivalTime);
+
+                    return Error.Conflict(
+                        "Trip.TrainBusy",
+                        "New trip departure time must be after the train's previous scheduled trip ends.");
+                }
+
+                if (routeTemplate.StartStationId != lastTrainTrip.DestinationStationId)
+                {
+                    _logger.LogWarning(
+                        "Trip creation aborted: Train '{TrainId}' starts at '{StartStationId}' but last trip ended at '{LastDestinationStationId}'.",
+                        command.TrainId,
+                        routeTemplate.StartStationId,
+                        lastTrainTrip.DestinationStationId);
+
+                    return Error.Conflict(
+                        "Trip.InvalidOriginStation",
+                        "New trip origin station must match the destination station of the train's last scheduled trip.");
+                }
+            }
+            else if (existingTrain.CurrentStationId != Guid.Empty &&
+                     existingTrain.CurrentStationId != routeTemplate.StartStationId)
+            {
+                _logger.LogWarning(
+                    "Trip creation aborted: Train '{TrainId}' current station is '{CurrentStationId}', but requested start station is '{StartStationId}'.",
+                    command.TrainId,
+                    existingTrain.CurrentStationId,
+                    routeTemplate.StartStationId);
+
+                return Error.Conflict(
+                    "Trip.InvalidCurrentStation",
+                    "New trip origin station must match the station where the train is currently located.");
+            }
+
             var sortedTemplateStops = routeTemplate.RouteTemplateStops.OrderBy(s => s.StopOrder).ToList();
 
-            // تضمين محطات البداية والنهاية لضمان جلب السكك حتى لو كانت القائمة فارغة
             var allStationIds = sortedTemplateStops.Select(s => s.StationId).ToList();
             allStationIds.Add(routeTemplate.StartStationId);
             allStationIds.Add(routeTemplate.EndStationId);
 
             var routeSegments = await _context.RouteSegments
+                .AsNoTracking()
                 .Where(s => allStationIds.Contains(s.FirstStationId) && allStationIds.Contains(s.SecondStationId))
                 .ToListAsync(ct);
 
-            DateTime lastArrivalTime;
+            // --- 1. حساب التوقفات الوسطى والقطاع الأخير ---
+            DateTime currentDeparture = command.DepartureTime;
+            var calculatedStops = new List<TripStop>();
+            var newTripOccupancies = new List<SegmentOccupancy>();
 
-            // --- 1. حساب التوقفات الوسطى إن وجدت ---
             for (int i = 0; i < sortedTemplateStops.Count; i++)
             {
-                RouteTemplateStop prevTemplateStop;
-                if (i == 0)
-                {
-                    var prev = RouteTemplateStop.Create(Guid.NewGuid(), routeTemplate.StartStationId, 1);
-
-                    if(prev.IsError)
-                    {
-                        return prev.Errors;
-                    }
-
-                    prevTemplateStop = prev.Value;
-                }
-                else
-                    prevTemplateStop = sortedTemplateStops[i - 1];
-
+                Guid prevStationId = i == 0 ? routeTemplate.StartStationId : sortedTemplateStops[i - 1].StationId;
                 var currentTemplateStop = sortedTemplateStops[i];
 
                 var segment = routeSegments.FirstOrDefault(s =>
-                    (s.FirstStationId == prevTemplateStop.StationId && s.SecondStationId == currentTemplateStop.StationId) ||
-                    (s.FirstStationId == currentTemplateStop.StationId && s.SecondStationId == prevTemplateStop.StationId));
+                    (s.FirstStationId == prevStationId && s.SecondStationId == currentTemplateStop.StationId) ||
+                    (s.FirstStationId == currentTemplateStop.StationId && s.SecondStationId == prevStationId));
 
                 if (segment == null)
                 {
-                    _logger.LogWarning("Trip creation aborted: Route segment between stations '{PrevStationId}' and '{CurrentStationId}' not found.", prevTemplateStop.StationId, currentTemplateStop.StationId);
+                    _logger.LogWarning("Trip creation aborted: Route segment between stations '{PrevStationId}' and '{CurrentStationId}' not found.", prevStationId, currentTemplateStop.StationId);
                     return TripErrors.SegmentNotFound;
                 }
 
-                double pureTimeMinutes = ((double)segment.DistanceKm / (double)existingTrain.MaxSpeedKmh) * 60;
+                double pureTimeMinutes = ((double)segment.DistanceKm / existingTrain.MaxSpeedKmh) * 60;
                 double paddedTimeMinutes = pureTimeMinutes * 1.05;
 
                 DateTime arrivalTime = currentDeparture.AddMinutes(paddedTimeMinutes);
-                DateTime departureTime = arrivalTime.AddMinutes(5);
+                const int dwellMinutes = 5;
 
                 var tripStopResult = TripStop.Create(
                     id: Guid.NewGuid(),
                     stationId: currentTemplateStop.StationId,
                     stopOrder: currentTemplateStop.StopOrder,
                     scheduledArrival: arrivalTime,
-                    dwellTimeMinutes: 5
+                    dwellTimeMinutes: dwellMinutes
                 );
 
                 if (tripStopResult.IsError)
                     return tripStopResult.Errors;
 
                 calculatedStops.Add(tripStopResult.Value);
+                newTripOccupancies.Add(new SegmentOccupancy(
+                    prevStationId,
+                    currentTemplateStop.StationId,
+                    currentDeparture,
+                    arrivalTime
+                ));
 
-                currentDeparture = departureTime;
+                currentDeparture = arrivalTime.AddMinutes(dwellMinutes);
             }
 
-            // --- 2. حساب القطاع الأخير للوصول إلى محطة النهاية ---
-            Guid lastIntermediateStationId = sortedTemplateStops.Count > 0
+            Guid lastStationId = sortedTemplateStops.Count > 0
                 ? sortedTemplateStops.Last().StationId
                 : routeTemplate.StartStationId;
 
             var finalSegment = routeSegments.FirstOrDefault(s =>
-                (s.FirstStationId == lastIntermediateStationId && s.SecondStationId == routeTemplate.EndStationId) ||
-                (s.FirstStationId == routeTemplate.EndStationId && s.SecondStationId == lastIntermediateStationId));
+                (s.FirstStationId == lastStationId && s.SecondStationId == routeTemplate.EndStationId) ||
+                (s.FirstStationId == routeTemplate.EndStationId && s.SecondStationId == lastStationId));
 
             if (finalSegment == null)
             {
@@ -125,41 +175,18 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
                 return TripErrors.SegmentNotFound;
             }
 
-            double finalPureTimeMinutes = ((double)finalSegment.DistanceKm / (double)existingTrain.MaxSpeedKmh) * 60;
+            double finalPureTimeMinutes = ((double)finalSegment.DistanceKm / existingTrain.MaxSpeedKmh) * 60;
             double finalPaddedTimeMinutes = finalPureTimeMinutes * 1.05;
-
-            lastArrivalTime = currentDeparture.AddMinutes(finalPaddedTimeMinutes);
-            // 1. تجميع قطاعات الرحلة الجديدة
-            var newTripOccupancies = new List<SegmentOccupancy>();
-            DateTime stepDeparture = command.DepartureTime;
-
-            for (int i = 0; i < sortedTemplateStops.Count; i++)
-            {
-                Guid prevStationId = (i == 0) ? routeTemplate.StartStationId : sortedTemplateStops[i - 1].StationId;
-                var currentStop = calculatedStops[i];
-
-                newTripOccupancies.Add(new SegmentOccupancy(
-                    prevStationId,
-                    currentStop.StationId,
-                    stepDeparture,
-                    currentStop.ScheduledArrival
-                ));
-
-                stepDeparture = currentStop.ScheduledArrival.AddMinutes(currentStop.DwellTimeMinutes);
-            }
-
-            Guid lastStationBeforeEnd = sortedTemplateStops.Count > 0
-                ? sortedTemplateStops.Last().StationId
-                : routeTemplate.StartStationId;
+            DateTime lastArrivalTime = currentDeparture.AddMinutes(finalPaddedTimeMinutes);
 
             newTripOccupancies.Add(new SegmentOccupancy(
-                lastStationBeforeEnd,
+                lastStationId,
                 routeTemplate.EndStationId,
-                stepDeparture,
+                currentDeparture,
                 lastArrivalTime
             ));
 
-            
+            // --- 2. فحص التعارض على السكك ---
             bool hasCollision = await _collisionChecker.HasCollisionAsync(
                 newTripOccupancies,
                 command.DepartureTime,
@@ -169,9 +196,11 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
             if (hasCollision)
             {
                 _logger.LogWarning("Trip creation aborted: Collision detected on single-track route.");
-                return TripErrors.TemporalCollisionDetected; 
+                return TripErrors.TemporalCollisionDetected;
             }
-            var CreateTripResult = Trip.Create(
+
+            // --- 3. إنشاء الرحلة وحفظها ---
+            var createTripResult = Trip.Create(
                 id: Guid.NewGuid(),
                 trainId: command.TrainId,
                 originStationId: routeTemplate.StartStationId,
@@ -179,20 +208,17 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
                 departureTime: command.DepartureTime,
                 estimatedArrivalTime: lastArrivalTime,
                 tripStops: calculatedStops
-              
             );
 
-            if(CreateTripResult.IsError)
-            {
-                return CreateTripResult.Errors;
-            }
+            if (createTripResult.IsError)
+                return createTripResult.Errors;
 
-            _context.Trips.Add(CreateTripResult.Value);
+            var trip = createTripResult.Value;
+            _context.Trips.Add(trip);
             await _context.SaveChangesAsync(ct);
-            var trip= CreateTripResult.Value;
+
             _logger.LogInformation("Trip created successfully with ID '{TripId}' for Train ID '{TrainId}'.", trip.Id, trip.TrainId);
             return trip.ToDto();
         }
-
     }
 }
