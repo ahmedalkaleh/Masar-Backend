@@ -17,7 +17,6 @@ namespace Masar.Application.Features.Seats.Mappers
                 RowNumber = seat.RowNumber,
                 ColumnNumber = seat.ColumnNumber,
                 SeatNumber = seat.SeatNumber,
-                SeatType = seat.SeatType,
                 IsActive = seat.IsActive
             };
         }

@@ -38,7 +38,7 @@ namespace Masar.API.Controllers
 
             var command = new UpdateSeatCommand{
              SeatID = id,
-             RowNumber = request.RowNumber, ColumnNumber = request.ColumnNumber, SeatType = request.SeatType, isActive = request.isActive };
+             RowNumber = request.RowNumber, ColumnNumber = request.ColumnNumber, isActive = request.isActive };
 
 
             var result = await sender.Send(command, cancellationToken);

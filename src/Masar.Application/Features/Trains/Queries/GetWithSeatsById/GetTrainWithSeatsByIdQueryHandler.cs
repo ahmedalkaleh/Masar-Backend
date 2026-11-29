@@ -32,7 +32,6 @@ namespace Masar.Application.Features.Trains.Queries.GetWithSeatesById
                         SeatNumber = x.SeatNumber,
                         RowNumber = x.RowNumber,
                         ColumnNumber = x.ColumnNumber,
-                        SeatType = x.SeatType,
                         IsActive = x.IsActive
                     })).ToList()
                 }).FirstOrDefaultAsync(x => x.TrainID == query.Id, cancellationToken);

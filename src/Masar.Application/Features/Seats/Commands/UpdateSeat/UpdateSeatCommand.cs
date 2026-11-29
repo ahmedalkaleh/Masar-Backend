@@ -27,12 +27,7 @@ namespace Masar.Application.Features.Seats.Commands.UpdateSeat
         /// </summary>
         public byte ColumnNumber { get; init; }
 
-        /// <summary>
-        /// The type of the seat.
-        /// 0 = Normal, 1 = VIP.
-        /// </summary>
-        public SeatType SeatType { get; init; }
-
+       
         /// <summary>
         /// Indicates whether the seat is currently active.
         /// </summary>

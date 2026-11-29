@@ -44,8 +44,6 @@ public sealed class CreateCarriageWithSeatsCommandValidator
             RuleFor(x => x.ColumnNumber)
                 .InclusiveBetween((byte)1, (byte)6);
 
-            RuleFor(x => x.SeatType)
-                .IsInEnum();
         }
     }
 }

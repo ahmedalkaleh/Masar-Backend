@@ -59,7 +59,6 @@ namespace Masar.Application.Features.Trains.Queries.GetCarriagesWithSeatesByTrip
                         SeatNumber = x.SeatNumber,
                         RowNumber = x.RowNumber,
                         ColumnNumber = x.ColumnNumber,
-                        SeatType = x.SeatType,
                         IsActive = x.IsActive,
                         IsBooking = ti != null ? true : false
                     }).ToList()

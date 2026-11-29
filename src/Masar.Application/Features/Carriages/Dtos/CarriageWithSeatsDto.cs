@@ -17,6 +17,5 @@ public sealed record SeatItemDto
     public string SeatNumber { get; init; } = null!;
     public string RowNumber { get; init; } = null!;
     public byte ColumnNumber { get; init; }
-    public SeatType SeatType { get; init; }
     public bool IsActive { get; init; }
 }

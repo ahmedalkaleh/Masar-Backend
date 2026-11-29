@@ -18,8 +18,6 @@ public partial class Seat : AuditableEntity
 
     public byte ColumnNumber { get; private set; } 
 
-    public SeatType SeatType { get; private set; }
-
     public bool IsActive { get; private set; }
 
     public bool IsDelete { get; private set; }
@@ -35,14 +33,12 @@ public partial class Seat : AuditableEntity
     Guid id,
     Guid carriageId,
     string rowNumber,
-    byte columnNumber,
-    SeatType seatType)
+    byte columnNumber)
         :base(id)
     {
         CarriageId = carriageId;       
         RowNumber = rowNumber;
         ColumnNumber = columnNumber;
-        SeatType = seatType;
 
         SeatNumber = rowNumber.Trim() + ColumnNumber.ToString();
         IsActive = true;
@@ -53,8 +49,7 @@ public partial class Seat : AuditableEntity
     Guid id,
     Guid carriageId,
     string rowNumber,
-    byte columnNumber,
-    SeatType seatType)
+    byte columnNumber)
     {
         var errorsList = new List<Error>();
 
@@ -78,23 +73,17 @@ public partial class Seat : AuditableEntity
             errorsList.Add(SeatErrors.InvalidColumnNumber);
         }
 
-        if(!Enum.IsDefined(typeof(SeatType), seatType))
-        {
-            errorsList.Add(SeatErrors.InvalidSeatType);
-        }
-
         if (errorsList.Count > 0)
         {
             return errorsList;
         }
 
 
-        return new Seat(id, carriageId, rowNumber, columnNumber, seatType);
+        return new Seat(id, carriageId, rowNumber, columnNumber);
     }
 
 
-    public Result<Updated> Update(string rowNumber,byte columnNumber,
-         SeatType seatType,bool isActive)
+    public Result<Updated> Update(string rowNumber,byte columnNumber, bool isActive)
     {
 
         var errorsList = new List<Error>();
@@ -114,11 +103,6 @@ public partial class Seat : AuditableEntity
             errorsList.Add(SeatErrors.InvalidColumnNumber);
         }
 
-        if (!Enum.IsDefined(typeof(SeatType), seatType))
-        {
-            errorsList.Add(SeatErrors.InvalidSeatType);
-        }
-
         if (errorsList.Count > 0)
         {
             return errorsList;
@@ -127,7 +111,6 @@ public partial class Seat : AuditableEntity
 
         RowNumber = rowNumber;
         ColumnNumber = columnNumber;
-        SeatType = seatType;
         IsActive = isActive;
 
         SeatNumber = rowNumber.Trim() + ColumnNumber.ToString();

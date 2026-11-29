@@ -290,8 +290,8 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.Property(e => e.SeatNumber)
                 .HasMaxLength(10)
                 .IsUnicode(false);
-            entity.Property(e => e.SeatType).HasConversion<string>()
-            .HasMaxLength(15).HasDefaultValue(SeatType.Normal, "DF__Seats__SeatType__45A365D3"); ;
+            //entity.Property(e => e.SeatType).HasConversion<string>()
+            //.HasMaxLength(15).HasDefaultValue(SeatType.Normal, "DF__Seats__SeatType__45A365D3"); ;
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Seats__CreatedAt__45F365D3");
 
             entity.Property(e => e.IsDelete).HasDefaultValue(0, "DF__Seats__IsDelete__45F365D3");
@@ -315,7 +315,17 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .IsUnicode(false);
 
 
-          
+            entity.HasIndex(s => new { s.Governorate, s.NameAr })
+                .IsUnique()
+                .HasDatabaseName("UX_Stations_Governorate_NameAr");
+
+            entity.HasIndex(s => new { s.Governorate, s.NameEn })
+                .IsUnique()
+                .HasDatabaseName("UX_Stations_Governorate_NameEn");
+
+            entity.HasIndex(s => new { s.Latitude, s.Longitude })
+                .IsUnique()
+                .HasDatabaseName("UX_Stations_Latitude_Longitude");
 
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Stations__CreatedAt__45F365D3");

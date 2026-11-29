@@ -41,7 +41,7 @@ namespace Masar.Application.Features.Seats.Commands.CreateSeat
             }
 
             var createSeatResult = Masar.Domain.Seats.Seat.Create(Guid.NewGuid(), command.CarriageId,
-                rowNumber, command.ColumnNumber, command.SeatType);
+                rowNumber, command.ColumnNumber);
 
             if(createSeatResult.IsError)
             {

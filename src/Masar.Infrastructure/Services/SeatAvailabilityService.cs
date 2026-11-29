@@ -200,7 +200,6 @@ public sealed class SeatAvailabilityService(
                 seat.SeatNumber,
                 seat.RowNumber,
                 seat.ColumnNumber,
-                seat.SeatType,
                 seat.Carriage.CarriageNumber))
             .ToListAsync(cancellationToken);
 
