@@ -10,6 +10,10 @@ namespace Masar.Infrastructure.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropCheckConstraint(
+               name: "CK_Carriages_ClassType",
+               table: "Carriages");
+
             migrationBuilder.DropColumn(
                 name: "Type",
                 table: "Stations");

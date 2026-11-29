@@ -75,8 +75,7 @@ public sealed class CreateCarriageWithSeatsCommandHandler(
                 Guid.NewGuid(),
                 carriageId,
                 seatInput.RowNumber.Trim(),
-                seatInput.ColumnNumber,
-                seatInput.SeatType);
+                seatInput.ColumnNumber);
 
             if (seatResult.IsError)
                 return seatResult.Errors;

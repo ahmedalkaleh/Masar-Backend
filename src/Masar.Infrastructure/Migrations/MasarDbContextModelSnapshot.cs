@@ -439,13 +439,6 @@ namespace Masar.Infrastructure.Migrations
                         .IsUnicode(false)
                         .HasColumnType("varchar(10)");
 
-                    b.Property<string>("SeatType")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(15)
-                        .HasColumnType("nvarchar(15)")
-                        .HasDefaultValue("Normal", "DF__Seats__SeatType__45A365D3");
-
                     b.HasKey("Id")
                         .HasName("PK__Seats__311713D35FB839DB");
 
@@ -510,6 +503,18 @@ namespace Masar.Infrastructure.Migrations
 
                     b.HasKey("Id")
                         .HasName("PK__Stations__E0D8A6DDFDE3D87F");
+
+                    b.HasIndex("Governorate", "NameAr")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Stations_Governorate_NameAr");
+
+                    b.HasIndex("Governorate", "NameEn")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Stations_Governorate_NameEn");
+
+                    b.HasIndex("Latitude", "Longitude")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Stations_Latitude_Longitude");
 
                     b.ToTable("Stations");
                 });

@@ -8,6 +8,5 @@ public sealed partial record CreateTrainWithCompositionCommand
     {
         public string RowNumber { get; init; } = null!;
         public byte ColumnNumber { get; init; }
-        public SeatType SeatType { get; init; }
     }
 }

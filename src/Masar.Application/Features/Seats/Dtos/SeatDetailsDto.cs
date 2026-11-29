@@ -12,8 +12,6 @@ namespace Masar.Application.Features.Seats.Dtos
 
         public byte ColumnNumber { get; set; }
 
-        public SeatType SeatType { get; set; }
-
         public bool IsActive { get; set; }
 
         public bool IsBooking { get; set; }

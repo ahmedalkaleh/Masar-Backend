@@ -41,7 +41,7 @@ namespace Masar.Application.Features.Seats.Commands.UpdateSeat
             }
 
             var updateSeatResult = seat.Update(
-                request.RowNumber, request.ColumnNumber, request.SeatType, request.isActive);
+                request.RowNumber, request.ColumnNumber, request.isActive);
 
             if(updateSeatResult.IsError)
             {

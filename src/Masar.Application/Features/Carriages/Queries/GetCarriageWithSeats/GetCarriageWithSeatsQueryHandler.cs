@@ -44,7 +44,6 @@ public sealed class GetCarriageWithSeatsQueryHandler(
                         SeatNumber = s.SeatNumber,
                         RowNumber = s.RowNumber,
                         ColumnNumber = s.ColumnNumber,
-                        SeatType = s.SeatType,
                         IsActive = s.IsActive
                     })
                     .ToList()
