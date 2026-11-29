@@ -63,7 +63,16 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
             {
                 RouteTemplateStop prevTemplateStop;
                 if (i == 0)
-                    prevTemplateStop = RouteTemplateStop.Create(Guid.NewGuid(), routeTemplate.StartStationId, 0).Value;
+                {
+                    var prev = RouteTemplateStop.Create(Guid.NewGuid(), routeTemplate.StartStationId, 1);
+
+                    if(prev.IsError)
+                    {
+                        return prev.Errors;
+                    }
+
+                    prevTemplateStop = prev.Value;
+                }
                 else
                     prevTemplateStop = sortedTemplateStops[i - 1];
 
@@ -172,6 +181,12 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
                 tripStops: calculatedStops
               
             );
+
+            if(CreateTripResult.IsError)
+            {
+                return CreateTripResult.Errors;
+            }
+
             _context.Trips.Add(CreateTripResult.Value);
             await _context.SaveChangesAsync(ct);
             var trip= CreateTripResult.Value;

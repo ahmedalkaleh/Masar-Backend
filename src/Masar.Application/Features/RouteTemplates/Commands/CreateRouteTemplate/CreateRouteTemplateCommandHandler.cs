@@ -80,7 +80,7 @@ namespace Masar.Application.Features.RoutTemplates.Commands.CreateRoutTemplate
                     if (!routSegments.Any(rs => rs.FirstStationId == fullPathIds[i] && rs.SecondStationId == fullPathIds[i + 1] ||
                                              rs.FirstStationId == fullPathIds[i + 1] && rs.SecondStationId == fullPathIds[i]))
                     {
-                        _logger.LogWarning("RouteTemplate creation aborted: Route segment from station ID '{FirstStationId}' to station ID '{SecondStationId}' does not exist.", RouteTemplateStopsSorted[i].StationId, RouteTemplateStopsSorted[i + 1].StationId);
+                        _logger.LogWarning("RouteTemplate creation aborted: Route segment from station ID '{FirstStationId}' to station ID '{SecondStationId}' does not exist.", fullPathIds[i], fullPathIds[i + 1]);
                         return RouteTemplateStopErrors.RouteSegmentNotFound;
                     }
 

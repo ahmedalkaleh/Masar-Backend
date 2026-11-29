@@ -39,7 +39,7 @@ namespace Masar.Application.Features.RouteSegments.Commands.UpdateRouteSegment
                 return RouteSegmentErrors.SecondStationIdNotFound;
             }
 
-            if (await _context.RouteSegments.AnyAsync(x => x.FirstStationId == request.FirstStationId && x.SecondStationId == request.SecondStationId && x.Id != routeSegment.Id, cancellationToken))
+            if (await _context.RouteSegments.AnyAsync(x => ((x.FirstStationId == request.FirstStationId && x.SecondStationId == request.SecondStationId) || (x.FirstStationId == request.SecondStationId && x.SecondStationId == request.FirstStationId)) && x.Id != routeSegment.Id, cancellationToken))
             {
                 _logger.LogWarning("RouteSegment update aborted.RouteSegment with FirstStationId {FirstStationId} and SecondStationId {SecondStationId} already exists.", request.FirstStationId, request.SecondStationId);
                 return RouteSegmentErrors.RouteSegmentAlreadyExists;
