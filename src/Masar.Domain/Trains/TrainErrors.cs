@@ -25,8 +25,8 @@ namespace Masar.Domain.Trains
         public static Error TrainNotFound =>
             Error.NotFound("Train.NotFound", "Train with the specified ID was not found.");
 
-        public static Error StatusRequired =>
-            Error.Validation("Train.StatusRequired","Train status is required.");
+        public static Error InvalidTrainStatus =>
+            Error.Validation("Train.InvalidTrainStatus", "Train status is invalid.");
 
         public static Error CurrentStationNotFound =>
             Error.NotFound("Trip.CurrentStationNotFound", "Current station with the specified ID was not found.");

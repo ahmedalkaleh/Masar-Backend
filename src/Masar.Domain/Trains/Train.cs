@@ -117,4 +117,13 @@ public partial class Train : AuditableEntity
     }
 
 
+
+    public Result<Deleted> Delete()
+    {
+        IsDelete = true;
+
+        return Result.Deleted;
+    }
+
+
 }
