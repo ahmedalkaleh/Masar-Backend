@@ -1,8 +1,11 @@
-﻿using Masar.Application.Features.Stations.Dtos;
+﻿using Masar.Application.Features.Stations.Commands.DeleteStation;
+using Masar.Application.Features.Stations.Dtos;
 using Masar.Application.Features.Stations.Queries.GetAllStations;
 using Masar.Application.Features.Stations.Queries.GetById;
+using Masar.Application.Features.Trains.Commands.ChangeTrainStatus;
 using Masar.Application.Features.Trains.Commands.CreateTrain;
 using Masar.Application.Features.Trains.Commands.CreateTrainWithComposition;
+using Masar.Application.Features.Trains.Commands.DeleteTrain;
 using Masar.Application.Features.Trains.Commands.UpdateTrain;
 using Masar.Application.Features.Trains.Dtos;
 using Masar.Application.Features.Trains.Queries.GetAll;
@@ -62,9 +65,52 @@ namespace Masar.API.Controllers
         public async Task<IActionResult> UpdateTrain(Guid id, [FromBody] UpdateTrainCommand request, CancellationToken cancellationToken)
         {
 
-            var command = new UpdateTrainCommand{
-                TrainID = id, Code = request.Code,Name = request.Name,
-                TrainType = request.TrainType,MaxSpeedKmh = request.MaxSpeedKmh };
+            var command = new UpdateTrainCommand
+            {
+                TrainID = id,
+                Code = request.Code,
+                Name = request.Name,
+                TrainType = request.TrainType,
+                MaxSpeedKmh = request.MaxSpeedKmh
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+        [HttpPut("{id:guid}/Status")]
+        [ProducesResponseType(typeof(TrainDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Change Train Status.")]
+        [EndpointDescription("Updates the operational Status of an existing Train in the system.")]
+        [EndpointName("ChangeTrainStatus")]
+        public async Task<IActionResult> ChangeTrainStatus(Guid id, [FromBody] ChangeTrainStatusCommand request, CancellationToken cancellationToken)
+        {
+
+            var command = new ChangeTrainStatusCommand
+            {
+                TrainID = id,
+                Status = request.Status
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes an existing Train.")]
+        [EndpointDescription("Deletes an existing Train in the system.")]
+        [EndpointName("DeleteTrain")]
+        public async Task<IActionResult> DeleteTrain(Guid id, CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteTrainCommand
+            {
+                TrainID = id
+            };
 
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);

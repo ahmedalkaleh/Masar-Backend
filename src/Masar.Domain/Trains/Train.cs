@@ -116,6 +116,18 @@ public partial class Train : AuditableEntity
         return Result.Updated;
     }
 
+    public Result<Updated> Update(TrainStatus status)
+    {
+
+        if (!Enum.IsDefined(typeof(TrainStatus), status))
+        {
+            return TrainErrors.InvalidTrainStatus;
+        }
+
+        this.Status = status;
+
+        return Result.Updated;
+    }
 
 
     public Result<Deleted> Delete()
