@@ -164,4 +164,12 @@ public partial class RouteSegment : AuditableEntity
         return Result.Updated;
     }
 
+
+    public Result<Deleted> Delete()
+    {
+        IsDelete = true;
+
+        return Result.Deleted;
+    }
+
 }

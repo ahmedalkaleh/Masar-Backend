@@ -219,4 +219,11 @@ public partial class Station : AuditableEntity
 
     }
 
+    public Result<Deleted> Delete()
+    {
+        IsDelete = true;
+
+        return Result.Deleted;
+    }
+
 }

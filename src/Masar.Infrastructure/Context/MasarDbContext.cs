@@ -425,8 +425,8 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .HasColumnName("Status")
                 .HasColumnType("tinyint")
                 .HasDefaultValue(TrainStatus.Active, "DF__Trains__Status__44FF419A")
-                .HasComment("0 -> Active, 1 -> Inactive, 2 -> Maintenance, 3 -> Cancelled.");
-            entity.ToTable(t => t.HasCheckConstraint("CK_Trains_Status", "[Status] IN (0, 1, 2, 3)"));
+                .HasComment("0 -> Active, 1 -> Inactive, 2 -> Maintenance.");
+            entity.ToTable(t => t.HasCheckConstraint("CK_Trains_Status", "[Status] IN (0, 1, 2)"));
             entity.Property(e => e.TrainType)
                 .HasMaxLength(20)
                 .IsUnicode(false);
