@@ -1,4 +1,5 @@
 ﻿using Masar.Application.Features.RouteSegments.Commands.CreateRouteSegment;
+using Masar.Application.Features.RouteSegments.Commands.DeleteRouteSegment;
 using Masar.Application.Features.RouteSegments.Commands.UpdateRouteSegment;
 using Masar.Application.Features.RouteSegments.Dtos;
 using Masar.Application.Features.RouteSegments.Queries.GetAll;
@@ -48,6 +49,28 @@ namespace Masar.API.Controllers
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes an existing RouteSegment.")]
+        [EndpointDescription("Deletes an existing RouteSegment in the system.")]
+        [EndpointName("DeleteouteSegment")]
+        public async Task<IActionResult> DeleteRouteSegment(Guid id, CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteRouteSegmentCommand
+            {
+                RouteSegmentID = id
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
 
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(RouteSegmentDetailsDto), StatusCodes.Status200OK)]
