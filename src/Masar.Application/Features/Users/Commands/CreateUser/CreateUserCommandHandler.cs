@@ -32,12 +32,12 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
             }
             
             // 2. التحقق المسبق من عدم وجود مستخدم مرتبط بهذا الشخص
-            var userExists = await _context.Users.AnyAsync(u => u.PersonId == command.PersonId, cancellationToken);
-            if (userExists)
-            {
-                _logger.LogWarning("User creation aborted. A user account already exists for the person with ID {PersonId}.", command.PersonId);
-                return Error.Conflict("User_Already_Exists", "A user account already exists for this person.");
-            }
+           // var userExists = await _context.Users.AnyAsync(u => u.PersonId == command.PersonId, cancellationToken);
+            //if (userExists)
+            //{
+              //  _logger.LogWarning("User creation aborted. A user account already exists for the person with ID {PersonId}.", command.PersonId);
+               // return Error.Conflict("User_Already_Exists", "A user account already exists for this person.");
+            //}
 
             // 3. إنشاء كيان الـ Domain والتحقق منه
             var newGuid = Guid.NewGuid();

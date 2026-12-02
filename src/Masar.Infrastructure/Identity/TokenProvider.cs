@@ -63,14 +63,14 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
 
     private async Task<Result<TokenResponse>> CreateAsync(AppUserDto user, CancellationToken ct = default)
     {
-        var jwtSettings = _configuration.GetSection("JwtSettings");
+        var jwtSettings = _configuration.GetSection("Jwt");
 
         var issuer = jwtSettings["Issuer"]
             ?? throw new InvalidOperationException("JwtSettings:Issuer is not configured.");
         var audience = jwtSettings["Audience"]
             ?? throw new InvalidOperationException("JwtSettings:Audience is not configured.");
-        var key = jwtSettings["Secret"]
-            ?? throw new InvalidOperationException("JwtSettings:Secret is not configured.");
+        var key = jwtSettings["SecretKey"]
+            ?? throw new InvalidOperationException("JwtSettings:SecretKey is not configured.");
 
         var expires = DateTime.UtcNow.AddMinutes(10);
 

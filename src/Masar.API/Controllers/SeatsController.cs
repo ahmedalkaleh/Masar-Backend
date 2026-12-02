@@ -2,7 +2,6 @@
 using Masar.Application.Features.Seats.Commands.UpdateSeat;
 using Masar.Application.Features.Seats.Dtos;
 using Masar.Application.Features.Seats.Queries.GetAvailableSeats;
-using Masar.Domain.Seats;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -10,12 +9,14 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/seats")]
+    [Authorize(Roles = "Admin")]
     public class SeatsController(ISender sender) : ApiController
     {
         [HttpPost]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(SeatDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new Seat.")]
         [EndpointDescription("Adds a new Seat to the system.")]
@@ -29,27 +30,35 @@ namespace Masar.API.Controllers
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(SeatDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Updates an existing Seat.")]
         [EndpointDescription("Updates the details of an existing Seat in the system.")]
         [EndpointName("UpdateSeat")]
         public async Task<IActionResult> UpdateSeat(Guid id, [FromBody] UpdateSeatCommand request, CancellationToken cancellationToken)
         {
-
-            var command = new UpdateSeatCommand{
-             SeatID = id,
-             RowNumber = request.RowNumber, ColumnNumber = request.ColumnNumber, isActive = request.isActive };
-
+            var command = new UpdateSeatCommand
+            {
+                SeatID = id,
+                RowNumber = request.RowNumber,
+                ColumnNumber = request.ColumnNumber,
+                isActive = request.isActive
+            };
 
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
         /// <summary>
         /// Gets the seats available for a trip between two stations.
         /// </summary>
-        [HttpGet]
+        [HttpGet("available/{tripId:guid}")]
+        [Authorize(Roles = "Admin,Passenger")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetAvailableSeats(
             [FromRoute] Guid tripId,
             [FromQuery] Guid boardingStationId,

@@ -10,15 +10,18 @@ using Masar.Application.Features.Stations.Queries.GetById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+
 namespace Masar.API.Controllers
 {
     [Route("api/stations")]
+    [Authorize(Roles = "Admin")]
     public class StationsController(ISender sender) : ApiController
     {
         [HttpPost]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(StationDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new Station.")]
         [EndpointDescription("Adds a new Station to the system.")]
@@ -32,23 +35,24 @@ namespace Masar.API.Controllers
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(StationDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Updates an existing Station.")]
         [EndpointDescription("Updates the details of an existing Station in the system.")]
         [EndpointName("UpdateStation")]
         public async Task<IActionResult> UpdateStation(Guid id, [FromBody] UpdateStationCommand request, CancellationToken cancellationToken)
         {
-
-            var command = new UpdateStationCommand{
+            var command = new UpdateStationCommand
+            {
                 StationID = id,
                 NameAr = request.NameAr,
                 NameEn = request.NameEn,
-               
                 Latitude = request.Latitude,
                 Longitude = request.Longitude,
                 Governorate = request.Governorate,
-                CustomsDelayMinutes = request.CustomsDelayMinutes };
-
+                CustomsDelayMinutes = request.CustomsDelayMinutes
+            };
 
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
@@ -76,8 +80,11 @@ namespace Masar.API.Controllers
 
 
         [HttpGet("{id:guid}")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(StationDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive station by Id.")]
@@ -90,10 +97,12 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
         [HttpGet()]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(StationSummaryDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrivea all stations")]
         [EndpointDescription("Retrivea list of all stations registered in the system.")]
@@ -104,6 +113,5 @@ namespace Masar.API.Controllers
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
-
     }
 }
