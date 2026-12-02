@@ -13,12 +13,14 @@ namespace Masar.API.Controllers
 {
     [Route("api/routeSegments")]
     [ApiController]
+    [Authorize(Roles = "Admin")]
     public class RouteSegmentsController(ISender sender) : ApiController
     {
         [HttpPost]
-        [AllowAnonymous]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new RouteSegment.")]
         [EndpointDescription("Adds a new RouteSegment to the system.")]
@@ -32,6 +34,8 @@ namespace Masar.API.Controllers
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Updates an existing RouteSegment.")]
@@ -39,21 +43,26 @@ namespace Masar.API.Controllers
         [EndpointName("UpdateRouteSegment")]
         public async Task<IActionResult> UpdateRouteSegment(Guid id, [FromBody] UpdateRouteSegmentCommand request, CancellationToken cancellationToken)
         {
-
-            var command = new UpdateRouteSegmentCommand{
-             RouteSegmentID = id,
-             FirstStationId = request.FirstStationId, SecondStationId = request.SecondStationId, TrackType = request.TrackType, DistanceKm = request.DistanceKm,
-             EstPassengerTimeMin = request.EstPassengerTimeMin, CorridorName = request.CorridorName };
-
+            var command = new UpdateRouteSegmentCommand
+            {
+                RouteSegmentID = id,
+                FirstStationId = request.FirstStationId,
+                SecondStationId = request.SecondStationId,
+                TrackType = request.TrackType,
+                DistanceKm = request.DistanceKm,
+                EstPassengerTimeMin = request.EstPassengerTimeMin,
+                CorridorName = request.CorridorName
+            };
 
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
 
-
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Deletes an existing RouteSegment.")]
@@ -61,7 +70,6 @@ namespace Masar.API.Controllers
         [EndpointName("DeleteouteSegment")]
         public async Task<IActionResult> DeleteRouteSegment(Guid id, CancellationToken cancellationToken)
         {
-
             var command = new DeleteRouteSegmentCommand
             {
                 RouteSegmentID = id
@@ -71,10 +79,12 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
         [HttpGet("{id:guid}")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(RouteSegmentDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive route segment by Id.")]
@@ -87,20 +97,21 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
         [HttpGet()]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(RouteSegmentDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrivea all route segments")]
         [EndpointDescription("Retrivea list of all route segments registered in the system.")]
         [EndpointName("GetAllRouteSegments")]
         public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
         {
-            var query = new GetAllRouteSegmentsQuery(); 
+            var query = new GetAllRouteSegmentsQuery();
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
-
     }
 }

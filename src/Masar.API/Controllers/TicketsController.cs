@@ -1,6 +1,7 @@
 ﻿using Masar.Application.Features.Tickets.Commands.VerifyTicketBoarding;
 using Masar.Application.Features.Tickets.Dtos;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,13 +9,15 @@ namespace Masar.API.Controllers;
 
 [Route("api/Tickets")]
 [ApiController]
+[Authorize]
 public class TicketsController(ISender sender) : ApiController
 {
-
-
     [HttpPost("verify-boarding")]
+    [Authorize(Roles = "Admin,Staff")]
     [ProducesResponseType(typeof(VerifyBoardingResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     [EndpointSummary("Verifies a ticket QR hash during train boarding.")]
@@ -27,7 +30,4 @@ public class TicketsController(ISender sender) : ApiController
         var result = await sender.Send(command, cancellationToken);
         return result.Match(response => Ok(response), Problem);
     }
-
-
-
 }

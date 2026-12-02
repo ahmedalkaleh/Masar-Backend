@@ -1,0 +1,11 @@
+{
+  "profiles": {
+    "Masar.Domain": {
+      "commandName": "Project"
+    },
+    "Profile 1": {
+      "commandName": "Executable",
+      "executablePath": "C:\\projects\\MasarBackend\\Masar.slnx"
+    }
+  }
+}

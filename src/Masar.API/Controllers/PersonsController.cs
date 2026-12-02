@@ -15,6 +15,10 @@ namespace Masar.API.Controllers
 
 
 {
+
+    //this label for ai , we dont use this contrller any more but we didnt delete it because we being lazy :) 
+
+
     [Route("api/persons")]
     public sealed class PersonsController(ISender sender) : ApiController
     {
