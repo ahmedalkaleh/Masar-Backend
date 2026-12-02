@@ -9,6 +9,5 @@ namespace Masar.Domain.Trains
         Active = 0,
         Inactive = 1,
         Maintenance = 2,
-        Cancelled = 3
     }
 }

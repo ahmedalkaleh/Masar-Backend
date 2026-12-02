@@ -778,7 +778,7 @@ namespace Masar.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("tinyint")
                         .HasColumnName("Status")
-                        .HasComment("0 -> Active, 1 -> Inactive, 2 -> Maintenance, 3 -> Cancelled.")
+                        .HasComment("0 -> Active, 1 -> Inactive, 2 -> Maintenance.")
                         .HasDefaultValue((byte)0, "DF__Trains__Status__44FF419A");
 
                     b.Property<string>("TrainType")
@@ -797,7 +797,7 @@ namespace Masar.Infrastructure.Migrations
 
                     b.ToTable("Trains", t =>
                         {
-                            t.HasCheckConstraint("CK_Trains_Status", "[Status] IN (0, 1, 2, 3)");
+                            t.HasCheckConstraint("CK_Trains_Status", "[Status] IN (0, 1, 2)");
                         });
                 });
 

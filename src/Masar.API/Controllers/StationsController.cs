@@ -2,6 +2,7 @@
 using Masar.Application.Features.RouteSegments.Queries.GetAll;
 using Masar.Application.Features.RouteSegments.Queries.GetById;
 using Masar.Application.Features.Stations.Commands.CreateStation;
+using Masar.Application.Features.Stations.Commands.DeleteStation;
 using Masar.Application.Features.Stations.Commands.UpdateStation;
 using Masar.Application.Features.Stations.Dtos;
 using Masar.Application.Features.Stations.Queries.GetAllStations;
@@ -56,6 +57,27 @@ namespace Masar.API.Controllers
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes an existing Station.")]
+        [EndpointDescription("Deletes an existing Station in the system.")]
+        [EndpointName("DeleteStation")]
+        public async Task<IActionResult> DeleteStation(Guid id, CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteStationCommand
+            {
+                StationID = id
+            };
+
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
 
         [HttpGet("{id:guid}")]
         [Authorize(Roles = "Admin,Passenger,Staff")]
