@@ -3,42 +3,47 @@ using Masar.Application.Features.Stations.Queries.GetAllStations;
 using Masar.Application.Features.Stations.Queries.GetById;
 using Masar.Application.Features.TrainLiveLocations.Commands.UpdateTrainLiveLocation;
 using Masar.Application.Features.TrainLiveLocations.Queries.GetLatestTrainLiveLocation;
-using Masar.Application.Features.TrainLiveLocations.Queries
-    .GetTrainLiveLocationHistory;
+using Masar.Application.Features.TrainLiveLocations.Queries.GetTrainLiveLocationHistory;
+using Masar.Application.Features.Trips.Commands.AssignStaffToTrip;
+using Masar.Application.Features.Trips.Commands.CancelTrip;
 using Masar.Application.Features.Trips.Commands.CreateTrip;
+using Masar.Application.Features.Trips.Commands.RescheduleTrip;
+using Masar.Application.Features.Trips.Commands.UnassignStaffFromTrip;
 using Masar.Application.Features.Trips.Dtos;
 using Masar.Application.Features.Trips.Queries.GetAll;
 using Masar.Application.Features.Trips.Queries.GetById;
 using Masar.Application.Features.Trips.Queries.GetByTrainId;
-using MediatR;
-using Microsoft.AspNetCore.Mvc;
 using Masar.Application.Features.Trips.Queries.Search;
-using Masar.Application.Features.Trips.Commands.CancelTrip;
-using Masar.Application.Features.Trips.Commands.RescheduleTrip;
+using MediatR;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 namespace Masar.API.Controllers
 {
     [Route("api/Trips")]
+    [Authorize(Roles = "Admin")]
     public class TripController(ISender sender) : ApiController
     {
         [HttpPost]
         [ProducesResponseType(typeof(TripDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new Trip.")]
         [EndpointDescription("Adds a new Trip to the system.")]
         [EndpointName("CreateTrip")]
         public async Task<IActionResult> CreateTrip([FromBody] CreateTripCommand request, CancellationToken cancellationToken)
         {
-            
             var result = await sender.Send(request, cancellationToken);
-            return result.Match(response => StatusCode(StatusCodes.Status201Created, response),Problem);
+            return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
-
-
 
         [HttpPatch("{id:guid}/cancel")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         [EndpointSummary("Cancels a trip.")]
@@ -54,6 +59,8 @@ namespace Masar.API.Controllers
         [HttpPatch("{id:guid}/reschedule")]
         [ProducesResponseType(typeof(TripDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         [EndpointSummary("Reschedules a trip's departure time.")]
@@ -69,16 +76,17 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
-
+        [HttpPost("live-location")]
+        [Authorize(Roles = "Admin,Staff")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [EndpointSummary("Updates the live location of a train.")]
-        [HttpPost("live-location")]
         public async Task<IActionResult> UpdateLiveLocation(
-    [FromBody] UpdateTrainLiveLocationCommand command,
-    CancellationToken cancellationToken)
+            [FromBody] UpdateTrainLiveLocationCommand command,
+            CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);
 
@@ -88,37 +96,30 @@ namespace Masar.API.Controllers
         }
 
         [HttpPost("live-location/history")]
-        [ProducesResponseType(
-    typeof(TrainLiveLocationHistoryResponse),
-    StatusCodes.Status200OK)]
-        [ProducesResponseType(
-    typeof(ProblemDetails),
-    StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(
-    typeof(ProblemDetails),
-    StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Admin,Staff")]
+        [ProducesResponseType(typeof(TrainLiveLocationHistoryResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [EndpointSummary("Gets the location history of a train trip.")]
         public async Task<IActionResult> GetLiveLocationHistory(
-    
-    [FromBody] GetTrainLiveLocationHistoryQuery query,
-    CancellationToken cancellationToken)
+            [FromBody] GetTrainLiveLocationHistoryQuery query,
+            CancellationToken cancellationToken)
         {
-            
-
-            var result = await sender.Send(
-                query,
-                cancellationToken);
+            var result = await sender.Send(query, cancellationToken);
 
             return result.Match(
                 history => Ok(history),
                 Problem);
         }
 
-
-
         [HttpGet("by-train/{trainId:guid}")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(List<TripDetailsDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrieve trips by Train Id.")]
         [EndpointDescription("Fetches all trips for a specific train ordered from future to past.")]
@@ -130,11 +131,12 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
-
         [HttpGet("{id:guid}")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TripDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive trip by Id.")]
@@ -146,17 +148,17 @@ namespace Masar.API.Controllers
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
         [HttpGet("{tripId:guid}/live-location")]
-        [ProducesResponseType(
-    typeof(TrainLiveLocationResponse),
-    StatusCodes.Status200OK)]
-        [ProducesResponseType(
-    typeof(ProblemDetails),
-    StatusCodes.Status404NotFound)]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
+        [ProducesResponseType(typeof(TrainLiveLocationResponse), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [EndpointSummary("Gets the latest live location of a train.")]
         public async Task<IActionResult> GetLatestLiveLocation(
-    Guid tripId,
-    CancellationToken cancellationToken)
+            Guid tripId,
+            CancellationToken cancellationToken)
         {
             var query = new GetLatestTrainLiveLocationQuery(tripId);
 
@@ -168,8 +170,11 @@ namespace Masar.API.Controllers
         }
 
         [HttpGet()]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TripSummaryDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrivea all trips")]
         [EndpointDescription("Retrivea list of all trips registered in the system.")]
@@ -182,21 +187,66 @@ namespace Masar.API.Controllers
         }
 
         [HttpGet("search")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(List<TripSearchResultDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Search available trips between two stations on a specific date.")]
         [EndpointDescription("Returns all matching trips where fromStation and toStation appear in order as origin/destination or intermediate stops.")]
         [EndpointName("SearchTrips")]
         public async Task<IActionResult> SearchTrips(
-    [FromQuery] Guid fromStationId,
-    [FromQuery] Guid toStationId,
-    [FromQuery] DateOnly travelDate,
-    CancellationToken cancellationToken)
+            [FromQuery] Guid fromStationId,
+            [FromQuery] Guid toStationId,
+            [FromQuery] DateOnly travelDate,
+            CancellationToken cancellationToken)
         {
             var query = new SearchTripsQuery(fromStationId, toStationId, travelDate);
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
+        }
+        [HttpPost("{tripId:guid}/staff/{staffUserId:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [EndpointSummary("Assigns a staff member to a trip.")]
+        [EndpointDescription("Assigns an active user with the Staff role to operate and verify tickets on a specific trip.")]
+        [EndpointName("AssignStaffToTrip")]
+        public async Task<IActionResult> AssignStaff(Guid tripId, Guid staffUserId, CancellationToken cancellationToken)
+        {
+            var command = new AssignStaffToTripCommand
+            {
+                TripId = tripId,
+                StaffUserId = staffUserId
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
+        }
+
+        [HttpDelete("{tripId:guid}/staff/{staffUserId:guid}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [EndpointSummary("Unassigns a staff member from a trip.")]
+        [EndpointDescription("Deactivates a staff member's assignment on a specific trip.")]
+        [EndpointName("UnassignStaffFromTrip")]
+        public async Task<IActionResult> UnassignStaff(Guid tripId, Guid staffUserId, CancellationToken cancellationToken)
+        {
+            var command = new UnassignStaffFromTripCommand
+            {
+                TripId = tripId,
+                StaffUserId = staffUserId
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
         }
 
     }

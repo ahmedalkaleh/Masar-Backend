@@ -40,7 +40,7 @@ namespace Masar.Application.Common.Interfaces
         public DbSet<RefreshToken> RefreshTokens { get; }
         public DbSet<RouteTemplate> RouteTemplates { get; }
         public DbSet<RouteTemplateStop> RouteTemplateStops { get; }
-
+        public DbSet<TripStaffAssignment> TripStaffAssignments { get; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
     }
 }

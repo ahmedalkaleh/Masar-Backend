@@ -925,6 +925,51 @@ namespace Masar.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Masar.Domain.Trips.TripStaffAssignment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("Id");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("StaffUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("StaffUserID");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("TripID");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StaffUserId");
+
+                    b.HasIndex("TripId", "StaffUserId")
+                        .IsUnique()
+                        .HasDatabaseName("UQ_TripStaffAssignments_Trip_Staff");
+
+                    b.ToTable("TripStaffAssignments", (string)null);
+                });
+
             modelBuilder.Entity("Masar.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1381,6 +1426,25 @@ namespace Masar.Infrastructure.Migrations
                     b.Navigation("Train");
                 });
 
+            modelBuilder.Entity("Masar.Domain.Trips.TripStaffAssignment", b =>
+                {
+                    b.HasOne("Masar.Domain.Users.User", "StaffUser")
+                        .WithMany()
+                        .HasForeignKey("StaffUserId")
+                        .IsRequired()
+                        .HasConstraintName("FK_TripStaffAssignments_Users");
+
+                    b.HasOne("Masar.Domain.Trips.Trip", "Trip")
+                        .WithMany("StaffAssignments")
+                        .HasForeignKey("TripId")
+                        .IsRequired()
+                        .HasConstraintName("FK_TripStaffAssignments_Trips");
+
+                    b.Navigation("StaffUser");
+
+                    b.Navigation("Trip");
+                });
+
             modelBuilder.Entity("Masar.Domain.Users.User", b =>
                 {
                     b.HasOne("Masar.Domain.Persons.Person", "Person")
@@ -1508,6 +1572,8 @@ namespace Masar.Infrastructure.Migrations
             modelBuilder.Entity("Masar.Domain.Trips.Trip", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("StaffAssignments");
 
                     b.Navigation("TrainLiveLocations");
 

@@ -64,9 +64,10 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
 
     public virtual DbSet<RouteTemplate> RouteTemplates { get; set; }
+    public virtual DbSet<TripStaffAssignment> TripStaffAssignments { get; set; }
 
     public virtual DbSet<RouteTemplateStop> RouteTemplateStops { get; set; }
-    DbSet<Masar.Domain.Users.User> IAppDbContext.Users => Users;
+     DbSet<Masar.Domain.Users.User> IAppDbContext.Users => Users;
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
 #warning To protect potentially sensitive information in your connection string, you should move it out of source code. You can avoid scaffolding the connection string by using the Name= syntax to read it from configuration - see https://go.microsoft.com/fwlink/?linkid=2131148. For more guidance on storing connection strings, see https://go.microsoft.com/fwlink/?LinkId=723263.
@@ -477,6 +478,35 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
         });
 
+        modelBuilder.Entity<TripStaffAssignment>(entity =>
+        {
+            entity.ToTable("TripStaffAssignments");
+
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
+
+            entity.Property(e => e.TripId).HasColumnName("TripID").IsRequired();
+            entity.Property(e => e.StaffUserId).HasColumnName("StaffUserID").IsRequired();
+            entity.Property(e => e.AssignedAtUtc).IsRequired();
+            entity.Property(e => e.IsActive).HasDefaultValue(true).IsRequired();
+
+            entity.HasIndex(e => new { e.TripId, e.StaffUserId })
+                .IsUnique()
+                .HasDatabaseName("UQ_TripStaffAssignments_Trip_Staff");
+
+            entity.HasOne(e => e.Trip)
+                .WithMany(t => t.StaffAssignments)
+                .HasForeignKey(e => e.TripId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TripStaffAssignments_Trips");
+
+            entity.HasOne(e => e.StaffUser)
+                .WithMany()
+                .HasForeignKey(e => e.StaffUserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TripStaffAssignments_Users");
+        });
+
         modelBuilder.Entity<Trip>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Trips__51DC711E59245661");
@@ -545,6 +575,8 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.HasQueryFilter(x => x.IsDelete == false);
 
         });
+
+
 
         modelBuilder.Entity<User>(entity =>
         {

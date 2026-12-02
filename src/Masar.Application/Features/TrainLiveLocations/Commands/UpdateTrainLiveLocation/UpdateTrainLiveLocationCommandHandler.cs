@@ -1,4 +1,5 @@
 ﻿using Masar.Application.Common.Interfaces;
+using Masar.Application.Features.Trips.Common;
 using Masar.Domain.Common.Results;
 using Masar.Domain.TrainLiveLocations;
 using Masar.Domain.Trips;
@@ -11,11 +12,13 @@ namespace Masar.Application.Features.TrainLiveLocations.Commands.UpdateTrainLive
 public sealed class UpdateTrainLiveLocationCommandHandler(
     IAppDbContext context,
     ITrainLiveLocationNotifier notifier,
+    IUser currentUserService,
     ILogger<UpdateTrainLiveLocationCommandHandler> logger)
     : IRequestHandler<UpdateTrainLiveLocationCommand, Result<Updated>>
 {
     private readonly IAppDbContext _context = context;
     private readonly ITrainLiveLocationNotifier _notifier = notifier;
+    private readonly  IUser _currentUserService = currentUserService;
     private readonly ILogger<UpdateTrainLiveLocationCommandHandler> _logger = logger;
 
     public async Task<Result<Updated>> Handle(
@@ -39,7 +42,25 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
             return TrainLiveLocationErrors.TripNotActive;
         }
 
-        // 3. Validate optional route segment.
+        // 3. Verify that current user is Admin or assigned Staff for this trip.
+        var staffCheck = await TripStaffAssignmentChecker.EnsureAssignedAsync(
+            _context,
+            trip.Id,
+            _currentUserService.Id,
+            _currentUserService.IsAdmin,
+            cancellationToken);
+
+        if (staffCheck.IsError)
+        {
+            _logger.LogWarning(
+                "Live location update forbidden: User {UserId} is not assigned to Trip {TripId}.",
+                _currentUserService.Id,
+                trip.Id);
+
+            return staffCheck.Errors;
+        }
+
+        // 4. Validate optional route segment.
         if (request.CurrentSegmentId.HasValue)
         {
             var segment = await _context.RouteSegments
@@ -85,7 +106,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
                 return TrainLiveLocationErrors.SegmentNotInTrip;
         }
 
-        // 4. Create new location record.
+        // 5. Create new location record.
         var lastUpdatedUtc = DateTime.UtcNow;
 
         var locationResult = TrainLiveLocation.Create(
@@ -101,21 +122,21 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         if (locationResult.IsError)
             return locationResult.Errors;
 
-        // 5. Update trip status on first location update.
+        // 6. Update trip status on first location update.
         if (trip.Status == TripStatus.Scheduled)
         {
             trip.Status = TripStatus.OnTheWay;
         }
 
-        // 6. Add new location record.
+        // 7. Add new location record.
         await _context.TrainLiveLocations.AddAsync(
             locationResult.Value,
             cancellationToken);
 
-        // 7. Save everything before broadcasting.
+        // 8. Save everything before broadcasting.
         await _context.SaveChangesAsync(cancellationToken);
 
-        // 8. Create broadcast message.
+        // 9. Create broadcast message.
         var message = new LiveLocationUpdateMessage(
             trip.Id,
             request.CurrentSegmentId,
@@ -125,7 +146,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
             request.DelayMinutes,
             lastUpdatedUtc);
 
-        // 9. Broadcast to clients watching this trip.
+        // 10. Broadcast to clients watching this trip.
         try
         {
             await _notifier.NotifyLocationUpdatedAsync(
@@ -134,16 +155,13 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         }
         catch (Exception ex)
         {
-            // The location was already saved successfully.
-            // A broadcast failure must not make the API report
-            // that the database update itself failed.
             _logger.LogError(
                 ex,
                 "Failed to broadcast live location for Trip {TripId}",
                 trip.Id);
         }
 
-        // 10. Log successful operation.
+        // 11. Log successful operation.
         _logger.LogInformation(
             "Live location updated for Trip {TripId}. Latitude: {Latitude}, Longitude: {Longitude}",
             trip.Id,

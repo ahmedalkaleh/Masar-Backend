@@ -1,6 +1,7 @@
 ﻿using System.Security.Cryptography;
 using System.Text;
 using Masar.Application.Common.Interfaces;
+using Masar.Application.Features.Trips.Common;
 using Masar.Application.Features.Tickets.Dtos;
 using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
@@ -14,11 +15,13 @@ namespace Masar.Application.Features.Tickets.Commands.VerifyTicketBoarding;
 public class VerifyTicketBoardingCommandHandler(
     IAppDbContext context,
     IConfiguration configuration,
+    IUser currentUserService,
     ILogger<VerifyTicketBoardingCommandHandler> logger)
     : IRequestHandler<VerifyTicketBoardingCommand, Result<VerifyBoardingResultDto>>
 {
     private readonly IAppDbContext _context = context;
     private readonly IConfiguration _configuration = configuration;
+    private readonly IUser _currentUserService = currentUserService;
     private readonly ILogger<VerifyTicketBoardingCommandHandler> _logger = logger;
 
     public async Task<Result<VerifyBoardingResultDto>> Handle(
@@ -66,6 +69,24 @@ public class VerifyTicketBoardingCommandHandler(
         {
             _logger.LogWarning("Boarding verification failed: Ticket {TicketId} not found.", ticketId);
             return Error.NotFound("Ticket.NotFound", "Ticket or associated booking was not found.");
+        }
+
+        // التحقق من أن المستخدم الحالي Admin أو Staff مكلّف برحلة هذا الحجز
+        var staffCheck = await TripStaffAssignmentChecker.EnsureAssignedAsync(
+            _context,
+            ticket.Booking.TripId,
+            _currentUserService.Id,
+            _currentUserService.IsAdmin,
+            cancellationToken);
+
+        if (staffCheck.IsError)
+        {
+            _logger.LogWarning(
+                "Boarding verification forbidden: User {UserId} is not authorized for Trip {TripId}.",
+                _currentUserService.Id,
+                ticket.Booking.TripId);
+
+            return staffCheck.Errors;
         }
 
         if (ticket.Booking.PaymentStatus != PaymentStatus.Paid)

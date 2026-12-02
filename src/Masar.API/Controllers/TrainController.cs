@@ -13,24 +13,27 @@ using Masar.Application.Features.Trains.Queries.GetById;
 using Masar.Application.Features.Trains.Queries.GetWithCarriagesById;
 using Masar.Application.Features.Trains.Queries.GetWithSeatesById;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Masar.API.Controllers
 {
     [Route("api/trains")]
+    [Authorize(Roles = "Admin")]
     public class TrainController(ISender sender) : ApiController
     {
-
         [HttpPost("with-composition")]
         [ProducesResponseType(typeof(TrainDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new Train with composition.")]
         [EndpointDescription("Adds a new Train to the system with all carriages and seats.")]
         [EndpointName("CreateTrainWithComposition")]
         public async Task<IActionResult> CreateTrainWithComposition(
-        [FromBody] CreateTrainWithCompositionCommand command,
-        CancellationToken cancellationToken)
+            [FromBody] CreateTrainWithCompositionCommand command,
+            CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);
 
@@ -40,11 +43,11 @@ namespace Masar.API.Controllers
             return Ok(result.Value);
         }
 
-
-
         [HttpPost]
         [ProducesResponseType(typeof(TrainDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Creates a new Train.")]
         [EndpointDescription("Adds a new Train to the system.")]
@@ -58,13 +61,14 @@ namespace Masar.API.Controllers
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(TrainDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Updates an existing Train.")]
         [EndpointDescription("Updates the details of an existing Train in the system.")]
         [EndpointName("UpdateTrain")]
         public async Task<IActionResult> UpdateTrain(Guid id, [FromBody] UpdateTrainCommand request, CancellationToken cancellationToken)
         {
-
             var command = new UpdateTrainCommand
             {
                 TrainID = id,
@@ -81,13 +85,14 @@ namespace Masar.API.Controllers
         [HttpPut("{id:guid}/Status")]
         [ProducesResponseType(typeof(TrainDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Change Train Status.")]
         [EndpointDescription("Updates the operational Status of an existing Train in the system.")]
         [EndpointName("ChangeTrainStatus")]
         public async Task<IActionResult> ChangeTrainStatus(Guid id, [FromBody] ChangeTrainStatusCommand request, CancellationToken cancellationToken)
         {
-
             var command = new ChangeTrainStatusCommand
             {
                 TrainID = id,
@@ -100,13 +105,14 @@ namespace Masar.API.Controllers
 
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Deletes an existing Train.")]
         [EndpointDescription("Deletes an existing Train in the system.")]
         [EndpointName("DeleteTrain")]
         public async Task<IActionResult> DeleteTrain(Guid id, CancellationToken cancellationToken)
         {
-
             var command = new DeleteTrainCommand
             {
                 TrainID = id
@@ -116,11 +122,12 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
-
         [HttpGet("{id:guid}")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TrainDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive train by Id.")]
@@ -134,8 +141,11 @@ namespace Masar.API.Controllers
         }
 
         [HttpGet("{id:guid}/carriages")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TrainWithCarriagesDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive train with carriages by Id.")]
@@ -149,8 +159,11 @@ namespace Masar.API.Controllers
         }
 
         [HttpGet("{id:guid}/seats")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TrainWithSeatsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrive train with seats by Id.")]
@@ -163,10 +176,12 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
         [HttpGet()]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TrainSummaryDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrivea all trains")]
         [EndpointDescription("Retrivea list of all trains registered in the system.")]
@@ -179,8 +194,11 @@ namespace Masar.API.Controllers
         }
 
         [HttpGet("Active")]
+        [Authorize(Roles = "Admin,Passenger,Staff")]
         [ProducesResponseType(typeof(TrainSummaryDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Retrivea all active trains")]
         [EndpointDescription("Retrivea list of all active trains registered in the system.")]
@@ -191,10 +209,5 @@ namespace Masar.API.Controllers
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
-
-
-
-
     }
 }
-

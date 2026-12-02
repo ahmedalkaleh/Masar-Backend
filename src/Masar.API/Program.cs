@@ -65,7 +65,7 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 
 var jwtSection = builder.Configuration.GetSection("Jwt");
 
-var secret = jwtSection["SecretKey"]
+var secret = jwtSection["Secret"]
     ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.");
 
 var issuer = jwtSection["Issuer"]

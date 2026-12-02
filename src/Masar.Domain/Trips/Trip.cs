@@ -44,6 +44,44 @@ public partial class Trip : AuditableEntity
 
     public virtual ICollection<TripStop> TripStops { get; private set; } = new List<TripStop>();
 
+    private readonly List<TripStaffAssignment> _staffAssignments = [];
+    public IReadOnlyCollection<TripStaffAssignment> StaffAssignments => _staffAssignments.AsReadOnly();
+
+    public Result<Updated> AssignStaff(Guid staffUserId, DateTime utcNow)
+    {
+        if (staffUserId == Guid.Empty)
+            return Error.Validation("Trip.StaffUserId.Required", "Staff user ID is required.");
+
+        var existing = _staffAssignments.FirstOrDefault(x => x.StaffUserId == staffUserId);
+        if (existing is not null)
+        {
+            if (!existing.IsActive)
+                existing.Activate();
+
+            return Result.Updated;
+        }
+        
+        _staffAssignments.Add(TripStaffAssignment.Create(Id, staffUserId, utcNow));
+        return Result.Updated;
+    }
+
+    public Result<Updated> UnassignStaff(Guid staffUserId)
+    {
+        var existing = _staffAssignments.FirstOrDefault(x => x.StaffUserId == staffUserId && x.IsActive);
+        if (existing is null)
+            return Error.NotFound("Trip.StaffAssignment.NotFound", "Staff assignment not found for this trip.");
+
+        existing.Deactivate();
+        return Result.Updated;
+    }
+
+    public bool IsStaffAssigned(Guid? userId)
+    {
+        if (userId == Guid.Empty)
+            return false;
+
+        return _staffAssignments.Any(x => x.StaffUserId == userId && x.IsActive);
+    }
     private Trip() { }
 
 
