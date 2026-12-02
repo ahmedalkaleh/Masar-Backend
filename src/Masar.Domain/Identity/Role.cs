@@ -2,5 +2,7 @@ namespace Masar.Domain.Identity;
 
 public enum Role
 {
-    Staff,Passenger, Admin
+    Admin = 0,
+    Staff = 1,
+    Passenger = 2
 }

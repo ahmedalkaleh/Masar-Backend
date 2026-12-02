@@ -29,7 +29,7 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
 
         /// <summary>
         /// The role assigned to the user.
-        /// 0 = StationEmployee, 1 = Manager.
+        /// 0 for Admin , 1 for Staff , 2 for Passenger.
         /// </summary>
         public Role Role { get; init; }
     }

@@ -1,13 +1,20 @@
+
 using Masar.API.Services;
+using Masar.API.Hubs;
 using Masar.Application;
 using Masar.Application.Common.Interfaces;
 using Masar.Infrastructure.Context;
 using Masar.Infrastructure.Identity;
 using Masar.Infrastructure.Services;
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-using Masar.API.Hubs;
+
+using System.Text;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // ============================================================
@@ -17,12 +24,11 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString =
     builder.Configuration.GetConnectionString("DefaultConnection");
 
-
 builder.Services.AddDbContext<MasarDbContext>(options =>
-    {
-        options.UseSqlServer(connectionString);
-        options.LogTo(Console.WriteLine, LogLevel.Information);
-        });
+{
+    options.UseSqlServer(connectionString);
+    options.LogTo(Console.WriteLine, LogLevel.Information);
+});
 
 builder.Services.AddScoped<IAppDbContext>(provider =>
     provider.GetRequiredService<MasarDbContext>());
@@ -54,27 +60,79 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 
 
 // ============================================================
-// 4. Identity Service
+// 4. JWT Authentication
+// ============================================================
+
+var jwtSection = builder.Configuration.GetSection("Jwt");
+
+var secret = jwtSection["SecretKey"]
+    ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.");
+
+var issuer = jwtSection["Issuer"]
+    ?? throw new InvalidOperationException("Jwt:Issuer is not configured.");
+
+var audience = jwtSection["Audience"]
+    ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
+
+builder.Services
+    .AddAuthentication(options =>
+    {
+        options.DefaultAuthenticateScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultChallengeScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+
+        options.DefaultScheme =
+            JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+        options.RequireHttpsMetadata = false; // Development
+        options.SaveToken = true;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(secret)),
+
+            ValidateIssuer = true,
+            ValidIssuer = issuer,
+
+            ValidateAudience = true,
+            ValidAudience = audience,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+    });
+
+
+// ============================================================
+// 5. Identity Service
 // ============================================================
 
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 
 
 // ============================================================
-// 5. Controllers
+// 6. Controllers
 // ============================================================
 
 builder.Services.AddControllers();
 
 
 // ============================================================
-// 6. Application Services
+// 7. Application Services
 // ============================================================
 
 builder.Services.AddApplicationServices();
 
+
 // ============================================================
-// SignalR - Live Train Tracking
+// 8. SignalR - Live Train Tracking
 // ============================================================
 
 builder.Services.AddSignalR();
@@ -82,30 +140,33 @@ builder.Services.AddSignalR();
 builder.Services.AddScoped<
     ITrainLiveLocationNotifier,
     TrainLiveLocationNotifier>();
+
+
 // ============================================================
-// 7. Current User
+// 9. Current User
 // ============================================================
 
 builder.Services.AddScoped<IUser, CurrentUser>();
 
 
 // ============================================================
-// 8. Trip Collision Checker and Seat Availability Service
+// 10. Trip Collision Checker & Seat Availability
 // ============================================================
 
 builder.Services.AddScoped<ITripCollisionChecker, TripCollisionChecker>();
+
 builder.Services.AddScoped<ISeatAvailabilityService, SeatAvailabilityService>();
 
 
 // ============================================================
-// 9. API Explorer
+// 11. API Explorer
 // ============================================================
 
 builder.Services.AddEndpointsApiExplorer();
 
 
 // ============================================================
-// 10. Swagger / OpenAPI
+// 12. Swagger / OpenAPI
 // ============================================================
 
 builder.Services.AddSwaggerGen(options =>
@@ -118,12 +179,18 @@ builder.Services.AddSwaggerGen(options =>
     {
         Name = "Authorization",
         Type = SecuritySchemeType.Http,
-        Scheme = "Bearer",
+        Scheme = "bearer",
         BearerFormat = "JWT",
         In = ParameterLocation.Header,
-        Description =
-            "أدخل الـ Token الخاص بك بهذا الشكل: Bearer {your_token}"
+        Description = "Enter your JWT Access Token"
     });
+
+    // Apply Bearer authentication to Swagger operations
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+        });
 
 
     // --------------------------------------------------------
@@ -134,9 +201,7 @@ builder.Services.AddSwaggerGen(options =>
         $"{System.Reflection.Assembly.GetExecutingAssembly().GetName().Name}.xml";
 
     var apiXmlPath =
-        Path.Combine(
-            AppContext.BaseDirectory,
-            apiXmlFile);
+        Path.Combine(AppContext.BaseDirectory, apiXmlFile);
 
     if (File.Exists(apiXmlPath))
     {
@@ -149,9 +214,7 @@ builder.Services.AddSwaggerGen(options =>
     // --------------------------------------------------------
 
     var applicationXmlPath =
-        Path.Combine(
-            AppContext.BaseDirectory,
-            "Masar.Application.xml");
+        Path.Combine(AppContext.BaseDirectory, "Masar.Application.xml");
 
     if (File.Exists(applicationXmlPath))
     {
@@ -160,19 +223,10 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 
-
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowFrontend",
-        policy => policy.WithOrigins("http://localhost:5173")
-                         .AllowAnyHeader()
-                         .AllowAnyMethod());
-});
-
-
 // ============================================================
-// 11. Build Application
+// 13. CORS
 // ============================================================
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
@@ -185,38 +239,59 @@ builder.Services.AddCors(options =>
 });
 
 
+// ============================================================
+// 14. Build Application
+// ============================================================
+
 var app = builder.Build();
 
 
 // ============================================================
-// 12. Swagger Middleware
+// 15. Seed Identity Roles
+// ============================================================
+
+using (var scope = app.Services.CreateScope())
+{
+    var roleManager =
+        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+    await IdentityRoleSeeder.SeedRolesAsync(roleManager);
+}
+
+
+// ============================================================
+// 16. Swagger Middleware
 // ============================================================
 
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
-
     app.UseSwaggerUI();
 
     app.UseExceptionHandler("/error-development");
 }
 else
+{
     app.UseExceptionHandler("/error");
+}
 
 
 // ============================================================
-// 13. CORS
-// ============================================================
-
-// ============================================================
-// 13. HTTPS
+// 17. HTTPS
 // ============================================================
 
 app.UseHttpsRedirection();
 
 
 // ============================================================
-// 14. Authentication & Authorization
+// 18. CORS
+// ============================================================
+
+app.UseCors("AllowFrontend");
+
+
+// ============================================================
+// 19. Authentication & Authorization
 // ============================================================
 
 app.UseAuthentication();
@@ -225,15 +300,17 @@ app.UseAuthorization();
 
 
 // ============================================================
-// 15. Controllers  & SignalR Hubs
+// 20. Controllers & SignalR Hubs
 // ============================================================
 
 app.MapControllers();
+
 app.MapHub<TrainLiveLocationHub>(
     "/hubs/train-live-location");
 
+
 // ============================================================
-// 16. Run
+// 21. Run
 // ============================================================
 
 app.Run();
