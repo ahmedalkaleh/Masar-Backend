@@ -65,12 +65,14 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
     {
         var jwtSettings = _configuration.GetSection("Jwt");
 
+        var secret = jwtSettings["Secret"]
+            ?? throw new InvalidOperationException("Jwt:SecretKey is not configured.");
+
         var issuer = jwtSettings["Issuer"]
-            ?? throw new InvalidOperationException("JwtSettings:Issuer is not configured.");
+            ?? throw new InvalidOperationException("Jwt:Issuer is not configured.");
+
         var audience = jwtSettings["Audience"]
-            ?? throw new InvalidOperationException("JwtSettings:Audience is not configured.");
-        var key = jwtSettings["SecretKey"]
-            ?? throw new InvalidOperationException("JwtSettings:SecretKey is not configured.");
+            ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
 
         var expires = DateTime.UtcNow.AddMinutes(10);
 
@@ -93,7 +95,7 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
             Issuer = issuer,
             Audience = audience,
             SigningCredentials = new SigningCredentials(
-                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)),
+                new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
                 SecurityAlgorithms.HmacSha256Signature),
         };
 
