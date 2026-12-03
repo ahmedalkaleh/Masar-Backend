@@ -21,6 +21,7 @@ namespace Masar.Application.Features.Trains.Queries.GetAll
                     Code = x.Code,
                     Name = x.Name,
                     TrainType = x.TrainType,
+                    Status = x.Status
                 })
                 .OrderBy(x => x.Name)
                 .ToListAsync(cancellationToken);

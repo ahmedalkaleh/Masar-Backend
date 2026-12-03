@@ -1,18 +1,17 @@
 
-using Masar.API.Services;
 using Masar.API.Hubs;
+using Masar.API.Services;
 using Masar.Application;
 using Masar.Application.Common.Interfaces;
+using Masar.Application.Features.Trips.Services;
 using Masar.Infrastructure.Context;
 using Masar.Infrastructure.Identity;
 using Masar.Infrastructure.Services;
-
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
-
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -150,13 +149,14 @@ builder.Services.AddScoped<IUser, CurrentUser>();
 
 
 // ============================================================
-// 10. Trip Collision Checker & Seat Availability
+// 10. Trip Collision Checker & Seat Availability & Trip Rescheduling 
 // ============================================================
 
 builder.Services.AddScoped<ITripCollisionChecker, TripCollisionChecker>();
 
 builder.Services.AddScoped<ISeatAvailabilityService, SeatAvailabilityService>();
 
+builder.Services.AddScoped<ITripReschedulingService,TripReschedulingService>();
 
 // ============================================================
 // 11. API Explorer

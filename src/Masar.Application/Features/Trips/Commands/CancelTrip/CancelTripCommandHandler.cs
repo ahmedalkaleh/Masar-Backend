@@ -49,7 +49,7 @@ public class CancelTripCommandHandler(
             return Error.Conflict("Trip.InvalidStatusForCancellation", "Trip status does not allow cancellation.");
         }
 
-        trip.Status = TripStatus.Cancelled;
+        trip.Cancel();
         await _context.SaveChangesAsync(ct);
 
         _logger.LogInformation("Trip '{TripId}' cancelled successfully.", trip.Id);

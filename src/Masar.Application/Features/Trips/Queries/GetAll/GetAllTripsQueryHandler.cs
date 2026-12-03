@@ -12,7 +12,6 @@ namespace Masar.Application.Features.Trips.Queries.GetAll
         public async Task<Result<List<TripSummaryDto>>> Handle(GetAllTripsQuery query, CancellationToken cancellationToken)
         {
             var trips = await _context.Trips.AsNoTracking()
-                .Where(x => x.Status == Domain.Trips.TripStatus.Scheduled && x.DepartureTime >= DateTime.UtcNow)
                 .Select(x =>
                 new TripSummaryDto
                 {
@@ -23,6 +22,7 @@ namespace Masar.Application.Features.Trips.Queries.GetAll
                     DestinationStationId = x.DestinationStationId,
                     DestinationStationNameAr = x.DestinationStation.NameAr,
                     DestinationStationNameEn = x.DestinationStation.NameEn,
+                    Status = x.Status
                 })
                 .OrderBy(x => x.OriginStationNameAr)
                 .ThenBy(x => x.DestinationStationNameAr)
