@@ -6,7 +6,9 @@ using Masar.Application.Features.TrainLiveLocations.Queries.GetLatestTrainLiveLo
 using Masar.Application.Features.TrainLiveLocations.Queries.GetTrainLiveLocationHistory;
 using Masar.Application.Features.Trips.Commands.AssignStaffToTrip;
 using Masar.Application.Features.Trips.Commands.CancelTrip;
+using Masar.Application.Features.Trips.Commands.CompleteTrip;
 using Masar.Application.Features.Trips.Commands.CreateTrip;
+using Masar.Application.Features.Trips.Commands.OnTheWayTrip;
 using Masar.Application.Features.Trips.Commands.RescheduleTrip;
 using Masar.Application.Features.Trips.Commands.UnassignStaffFromTrip;
 using Masar.Application.Features.Trips.Dtos;
@@ -39,6 +41,25 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+
+        [HttpPatch("{id:guid}/start")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [EndpointSummary("Starts a trip.")]
+        [EndpointDescription("Starts a scheduled trip.")]
+        [EndpointName("StartTrip")]
+        public async Task<IActionResult> Start(Guid id, CancellationToken cancellationToken)
+        {
+            var command = new StartTripCommand(id);
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
+        }
+
+
         [HttpPatch("{id:guid}/cancel")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -52,6 +73,24 @@ namespace Masar.API.Controllers
         public async Task<IActionResult> Cancel(Guid id, CancellationToken cancellationToken)
         {
             var command = new CancelTripCommand(id);
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
+        }
+
+
+        [HttpPatch("{id:guid}/complete")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [EndpointSummary("Completes a trip.")]
+        [EndpointDescription("Completes a scheduled trip.")]
+        [EndpointName("CompleteTrip")]
+        public async Task<IActionResult> Complete(Guid id, CancellationToken cancellationToken)
+        {
+            var command = new CompleteTripCommand(id);
             var result = await sender.Send(command, cancellationToken);
             return result.Match(_ => NoContent(), Problem);
         }

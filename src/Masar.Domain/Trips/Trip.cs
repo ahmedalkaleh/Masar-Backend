@@ -251,4 +251,21 @@ public partial class Trip : AuditableEntity
         return Result.Updated;
     }
 
+
+    public void Start()
+    {
+        Status = TripStatus.OnTheWay;
+    }
+
+    public void Complete()
+    {
+        Status = TripStatus.Completed;
+        ActualArrivalTime = DateTime.UtcNow;
+    }
+
+    public void Cancel()
+    {
+        Status = TripStatus.Cancelled;
+    }
+
 }
