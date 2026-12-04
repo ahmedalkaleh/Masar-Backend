@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Identity.Dtos;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
@@ -149,6 +150,28 @@ public class IdentityService(
             var errors = string.Join("; ", result.Errors.Select(e => e.Description));
             return Error.Conflict("Identity_Password_Update_Failed", errors);
         }
+
+        return true;
+    }
+
+    public async Task<Result<bool>> ChangeStatus(string userId, UserStatus status)
+    {
+        var appUser = await _userManager.FindByIdAsync(userId);
+        if (appUser is null)
+        {
+            return Error.NotFound("Identity_User_NotFound", "Identity user not found.");
+        }
+
+        appUser.Status = status;
+
+        var result = await _userManager.UpdateAsync(appUser);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+            return Error.Conflict("Identity_Change_Status_Failed", errors);
+        }
+
 
         return true;
     }

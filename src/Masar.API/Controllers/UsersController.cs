@@ -1,4 +1,5 @@
-﻿using Masar.Application.Features.Users.Commands.CreateUser;
+﻿using Masar.Application.Features.Users.Commands.ChangeUserStatus;
+using Masar.Application.Features.Users.Commands.CreateUser;
 using Masar.Application.Features.Users.Commands.UpdateUser;
 using Masar.Application.Features.Users.Dtos;
 using Masar.Application.Features.Users.Queries.GetAll;
@@ -48,6 +49,28 @@ namespace Masar.API.Controllers
                 Username = request.Username,
                 NewPassword = request.NewPassword,
                 Role = request.Role
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+
+        [HttpPut("{id:guid}/status")]
+        [ProducesResponseType(typeof(UserDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Change User Status.")]
+        [EndpointDescription("Updates the operational Status of an existing User in the system.")]
+        [EndpointName("ChangeUserStatus")]
+        public async Task<IActionResult> ChangeUserStatus(Guid id, [FromBody] ChangeUserStatusCommand request, CancellationToken cancellationToken)
+        {
+            var command = new ChangeUserStatusCommand
+            {
+                UserID = id,
+                Status = request.Status
             };
 
             var result = await sender.Send(command, cancellationToken);

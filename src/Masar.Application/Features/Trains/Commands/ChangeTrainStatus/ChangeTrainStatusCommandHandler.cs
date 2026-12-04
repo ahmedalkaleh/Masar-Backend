@@ -31,7 +31,7 @@ namespace Masar.Application.Features.Trains.Commands.ChangeTrainStatus
                     {
                         if (train.Status == TrainStatus.Active)
                         {
-                            _logger.LogWarning("Change TrainStatus aborted: Train '{TripId}' is already Active.", request.TrainID);
+                            _logger.LogWarning("Change TrainStatus aborted: Train '{TrainId}' is already Active.", request.TrainID);
                             return Error.Conflict("Train.AlreadyActivated", "Train is already Activated.");
                         }
 
@@ -44,7 +44,7 @@ namespace Masar.Application.Features.Trains.Commands.ChangeTrainStatus
                         {
                             if (train.Status == TrainStatus.Inactive)
                             {
-                                _logger.LogWarning("Change trainstatus aborted: Train '{TripId}' is already Inactived.", request.TrainID);
+                                _logger.LogWarning("Change trainstatus aborted: Train '{TrainId}' is already Inactived.", request.TrainID);
                                 return Error.Conflict("Train.AlreadyInactivated", "Train is already Inactivated.");
                             }
                         }
@@ -58,7 +58,7 @@ namespace Masar.Application.Features.Trains.Commands.ChangeTrainStatus
                         {
                             if (train.Status == TrainStatus.Maintenance)
                             {
-                                _logger.LogWarning("Change trainstatus aborted: Train '{TripId}' is already Maintinanced.", request.TrainID);
+                                _logger.LogWarning("Change trainstatus aborted: Train '{TrainId}' is already Maintinanced.", request.TrainID);
                                 return Error.Conflict("Train.AlreadyMaintinanced", "Train is already Maintinanced.");
                             }
                         }

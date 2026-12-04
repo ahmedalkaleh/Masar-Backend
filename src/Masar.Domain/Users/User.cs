@@ -70,4 +70,19 @@ public partial class User : AuditableEntity
         }
         return Result.Updated;
     }
+
+
+    public Result<Updated> Update(UserStatus status)
+    {
+
+        if (!Enum.IsDefined(typeof(UserStatus), status))
+        {
+            return UserError.InvalidUserStatus;
+        }
+
+        this.Status = status;
+
+        return Result.Updated;
+    }
+
 }
