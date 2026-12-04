@@ -85,4 +85,12 @@ public partial class User : AuditableEntity
         return Result.Updated;
     }
 
+
+    public Result<Deleted> Delete()
+    {
+        IsDelete = true;
+
+        return Result.Deleted;
+    }
+
 }

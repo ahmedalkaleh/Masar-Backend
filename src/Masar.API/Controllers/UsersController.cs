@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Features.Users.Commands.ChangeUserStatus;
 using Masar.Application.Features.Users.Commands.CreateUser;
+using Masar.Application.Features.Users.Commands.DeleteUser;
 using Masar.Application.Features.Users.Commands.UpdateUser;
 using Masar.Application.Features.Users.Dtos;
 using Masar.Application.Features.Users.Queries.GetAll;
@@ -107,6 +108,25 @@ namespace Masar.API.Controllers
         {
             var query = new GetAllUsersQuery();
             var result = await sender.Send(query, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes an existing User.")]
+        [EndpointDescription("Deletes an existing User in the system.")]
+        [EndpointName("DeleteUser")]
+        public async Task<IActionResult> DeleteUser(Guid id, CancellationToken cancellationToken)
+        {
+            var command = new DeleteUserCommand(
+                UserID: id);
+
+
+            var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
 
