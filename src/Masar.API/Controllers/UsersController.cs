@@ -2,6 +2,7 @@
 using Masar.Application.Features.Users.Commands.UpdateUser;
 using Masar.Application.Features.Users.Dtos;
 using Masar.Application.Features.Users.Queries.GetAll;
+using Masar.Application.Features.Users.Queries.GetById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -50,6 +51,23 @@ namespace Masar.API.Controllers
             };
 
             var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+        [HttpGet("{id:guid}")]
+        [ProducesResponseType(typeof(UserDetailsDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Retrive user by Id.")]
+        [EndpointDescription("Fetches detailed information for a specific user using its unique identifier.")]
+        [EndpointName("GetUserById")]
+        public async Task<IActionResult> GetById(Guid id, CancellationToken cancellationToken)
+        {
+            var query = new GetUserByIdQuery(id);
+            var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
 
