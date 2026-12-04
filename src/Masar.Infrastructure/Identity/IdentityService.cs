@@ -64,7 +64,13 @@ public class IdentityService(
             return Error.Conflict("Invalid_Login_Attempt", "Username / Password are incorrect");
         }
 
-        // 3. إرجاع الـ Dto مع الـ Roles والـ Claims
+        // 3. التحقق من فعالية الحساب
+        if(user.Status == Domain.Users.UserStatus.Inactive)
+        {
+            return Error.Forbidden("User_Inactive", "Your account is inactive. Please contact the administrator to activate your account.");
+        }
+
+        // 4. إرجاع الـ Dto مع الـ Roles والـ Claims
         return new AppUserDto(
             user.Id,
             user.UserName!,
@@ -179,7 +185,10 @@ public class IdentityService(
     public async Task<Result<bool>> DeleteUserAsync(string userId)
     {
         var appUser = await _userManager.FindByIdAsync(userId);
-        if (appUser is null) return true;
+        if (appUser is null)
+        {
+            return Error.NotFound("Identity_User_NotFound", "Identity user not found.");
+        }
 
         var result = await _userManager.DeleteAsync(appUser);
 
