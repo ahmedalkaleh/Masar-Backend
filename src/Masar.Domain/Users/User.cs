@@ -18,6 +18,8 @@ public partial class User : AuditableEntity
 
     public bool IsDelete { get; set; }
 
+    public UserStatus Status { get; set; }
+
     public virtual Person Person { get; set; } = null!;
 
     public virtual Role Role { get; set; }
@@ -37,6 +39,8 @@ public partial class User : AuditableEntity
         Username = username;
         Role = role;
         IsDelete = false;
+
+        Status = UserStatus.Active;
     }
     public static Result<User> Create(Guid id, Guid personId, string username, Role role)
     {
@@ -66,4 +70,27 @@ public partial class User : AuditableEntity
         }
         return Result.Updated;
     }
+
+
+    public Result<Updated> Update(UserStatus status)
+    {
+
+        if (!Enum.IsDefined(typeof(UserStatus), status))
+        {
+            return UserError.InvalidUserStatus;
+        }
+
+        this.Status = status;
+
+        return Result.Updated;
+    }
+
+
+    public Result<Deleted> Delete()
+    {
+        IsDelete = true;
+
+        return Result.Deleted;
+    }
+
 }

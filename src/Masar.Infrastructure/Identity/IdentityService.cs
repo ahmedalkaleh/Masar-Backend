@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Identity.Dtos;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
@@ -63,7 +64,13 @@ public class IdentityService(
             return Error.Conflict("Invalid_Login_Attempt", "Username / Password are incorrect");
         }
 
-        // 3. إرجاع الـ Dto مع الـ Roles والـ Claims
+        // 3. التحقق من فعالية الحساب
+        if(user.Status == Domain.Users.UserStatus.Inactive)
+        {
+            return Error.Forbidden("User_Inactive", "Your account is inactive. Please contact the administrator to activate your account.");
+        }
+
+        // 4. إرجاع الـ Dto مع الـ Roles والـ Claims
         return new AppUserDto(
             user.Id,
             user.UserName!,
@@ -153,10 +160,35 @@ public class IdentityService(
         return true;
     }
 
+    public async Task<Result<bool>> ChangeStatus(string userId, UserStatus status)
+    {
+        var appUser = await _userManager.FindByIdAsync(userId);
+        if (appUser is null)
+        {
+            return Error.NotFound("Identity_User_NotFound", "Identity user not found.");
+        }
+
+        appUser.Status = status;
+
+        var result = await _userManager.UpdateAsync(appUser);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join("; ", result.Errors.Select(e => e.Description));
+            return Error.Conflict("Identity_Change_Status_Failed", errors);
+        }
+
+
+        return true;
+    }
+
     public async Task<Result<bool>> DeleteUserAsync(string userId)
     {
         var appUser = await _userManager.FindByIdAsync(userId);
-        if (appUser is null) return true;
+        if (appUser is null)
+        {
+            return Error.NotFound("Identity_User_NotFound", "Identity user not found.");
+        }
 
         var result = await _userManager.DeleteAsync(appUser);
 

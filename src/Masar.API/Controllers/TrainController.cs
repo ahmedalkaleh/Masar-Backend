@@ -82,7 +82,7 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-        [HttpPut("{id:guid}/Status")]
+        [HttpPut("{id:guid}/status")]
         [ProducesResponseType(typeof(TrainDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]

@@ -15,15 +15,17 @@ using Masar.Domain.TrainLiveLocations;
 using Masar.Domain.Trains;
 using Masar.Domain.Trips;
 using Masar.Domain.TripStops;
-using Masar.Domain.Users;
 using Microsoft.EntityFrameworkCore;
 using Masar.Domain.RouteTemplates;
 using Masar.Domain.RouteTemplateStops;
+using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 
 namespace Masar.Application.Common.Interfaces
 {
     public interface IAppDbContext
     {
+        public DatabaseFacade Database { get; }
         public DbSet<Booking> Bookings { get; }
         public DbSet<Carriage> Carriages { get; }
         public DbSet<Person> Persons { get; }

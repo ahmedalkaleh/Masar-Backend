@@ -1,5 +1,6 @@
 using Masar.Application.Features.Identity.Dtos;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Users;
 
 namespace Masar.Application.Common.Interfaces;
 
@@ -20,5 +21,6 @@ public interface IIdentityService
      string password,
      string role);
     Task<Result<bool>> UpdatePasswordAsync(string userId, string newPassword);
+    Task<Result<bool>> ChangeStatus(string userId, UserStatus status);
     Task<Result<bool>> DeleteUserAsync(string userId);
 }

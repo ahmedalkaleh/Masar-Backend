@@ -587,6 +587,13 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.Property(e => e.PersonId).HasColumnName("PersonID");
             entity.Property(e => e.Username).HasMaxLength(50);
 
+
+            entity.Property(e => e.Status)
+                .HasColumnName("Status")
+                .HasColumnType("tinyint")
+                .HasDefaultValue(UserStatus.Active, "DF__Users__Status__44FF419A")
+                .HasComment("0 -> Active, 1 -> Inactive.");
+
             // تحويل الـ Enum إلى String عند التخزين في قاعدة البيانات (أو يمكنك حذف Conversion للتخزين كـ int)
             entity.Property(e => e.Role)
                 .HasConversion<string>()
