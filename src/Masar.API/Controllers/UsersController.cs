@@ -1,6 +1,7 @@
 ﻿using Masar.Application.Features.Users.Commands.CreateUser;
 using Masar.Application.Features.Users.Commands.UpdateUser;
 using Masar.Application.Features.Users.Dtos;
+using Masar.Application.Features.Users.Queries.GetAll;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -51,5 +52,22 @@ namespace Masar.API.Controllers
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+        [HttpGet()]
+        [ProducesResponseType(typeof(UserSummaryDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Retrivea all users")]
+        [EndpointDescription("Retrivea list of all users registered in the system.")]
+        [EndpointName("GetAllUsers")]
+        public async Task<IActionResult> GetAll(CancellationToken cancellationToken)
+        {
+            var query = new GetAllUsersQuery();
+            var result = await sender.Send(query, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
     }
 }
