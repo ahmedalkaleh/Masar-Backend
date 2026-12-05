@@ -39,6 +39,7 @@ builder.Services.AddScoped<IAppDbContext>(provider =>
 
 builder.Services.AddScoped<ITokenProvider, TokenProvider>();
 
+builder.Services.AddHttpContextAccessor();
 
 // ============================================================
 // 3. ASP.NET Identity
