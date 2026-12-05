@@ -1,10 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Masar.Application.Features.Persons.Commands.CreatePerson;
 using Masar.Application.Features.Users.Dtos;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Identity;
 using MediatR;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace Masar.Application.Features.Users.Commands.CreateUser
 {
@@ -13,7 +14,7 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
         /// <summary>
         /// The person associated with the user account.
         /// </summary>
-        public Guid PersonId { get; init; }
+        public CreatePersonCommand Person { get; init; } = null!;
 
         /// <summary>
         /// The username used to access the system.

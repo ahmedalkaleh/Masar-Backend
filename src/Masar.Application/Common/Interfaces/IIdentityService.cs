@@ -21,6 +21,8 @@ public interface IIdentityService
      string password,
      string role);
     Task<Result<bool>> UpdatePasswordAsync(string userId, string newPassword);
+
+    Task<Result<bool>> ChangePasswordAsync(string userId, string currentPassword, string newPassword);
     Task<Result<bool>> ChangeStatus(string userId, UserStatus status);
     Task<Result<bool>> DeleteUserAsync(string userId);
 }

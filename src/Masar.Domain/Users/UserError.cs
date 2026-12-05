@@ -14,5 +14,8 @@ namespace Masar.Domain.Users
         public static Error InvalidUserStatus =>
             Error.Validation("User.InvalidUserStatus", "User status is invalid.");
 
+        public static Error InvalidUserRole =>
+            Error.Validation("User.InvalidUserRole", "User role is invalid.");
+
     }
 }

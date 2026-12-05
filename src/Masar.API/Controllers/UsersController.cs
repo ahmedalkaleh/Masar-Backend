@@ -28,7 +28,15 @@ namespace Masar.API.Controllers
         [EndpointName("CreateUser")]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserCommand request, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(request, cancellationToken);
+            var command = new CreateUserCommand
+            {
+                Person = request.Person,
+                Username = request.Username,
+                Password = request.Password,
+                Role = request.Role
+            };
+
+            var result = await sender.Send(command, cancellationToken);
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
