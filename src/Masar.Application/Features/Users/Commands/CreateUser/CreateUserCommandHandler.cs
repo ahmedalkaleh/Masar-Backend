@@ -23,64 +23,83 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
 
         public async Task<Result<UserDto>> Handle(CreateUserCommand command, CancellationToken cancellationToken)
         {
-            // 1. التأكد من وجود الشخص (Person)
-            var personExists = await _context.Persons.AnyAsync(p => p.Id == command.PersonId, cancellationToken);
-            if (!personExists)
-            {
-                _logger.LogWarning("User creation aborted. Person with ID {PersonId} was not found.", command.PersonId);
-                return Error.NotFound("Person_Not_Found", $"Person with ID {command.PersonId} was not found.");
-            }
-            
-            // 2. التحقق المسبق من عدم وجود مستخدم مرتبط بهذا الشخص
-           // var userExists = await _context.Users.AnyAsync(u => u.PersonId == command.PersonId, cancellationToken);
-            //if (userExists)
+            //// 1. التأكد من وجود الشخص (Person)
+            //var personExists = await _context.Persons.AnyAsync(p => p.Id == command.PersonId, cancellationToken);
+            //if (!personExists)
             //{
-              //  _logger.LogWarning("User creation aborted. A user account already exists for the person with ID {PersonId}.", command.PersonId);
-               // return Error.Conflict("User_Already_Exists", "A user account already exists for this person.");
+            //    _logger.LogWarning("User creation aborted. Person with ID {PersonId} was not found.", command.PersonId);
+            //    return Error.NotFound("Person_Not_Found", $"Person with ID {command.PersonId} was not found.");
             //}
 
-            // 3. إنشاء كيان الـ Domain والتحقق منه
+            // 2. التحقق المسبق من عدم وجود مستخدم مرتبط بهذا الشخص
+            // var userExists = await _context.Users.AnyAsync(u => u.PersonId == command.PersonId, cancellationToken);
+            //if (userExists)
+            //{
+            //  _logger.LogWarning("User creation aborted. A user account already exists for the person with ID {PersonId}.", command.PersonId);
+            // return Error.Conflict("User_Already_Exists", "A user account already exists for this person.");
+            //}
+
             var newGuid = Guid.NewGuid();
-            var createUserResult = User.Create(
-                newGuid,
-                command.PersonId,
-                command.Username.Trim(),
-                command.Role
-            );
 
-            if (createUserResult.IsError)
+            using (var transaction = await _context.Database.BeginTransactionAsync(cancellationToken))
             {
-                return createUserResult.Errors;
+
+                try
+                {
+                    var createPersonResult = Masar.Domain.Persons.Person.Create(Guid.NewGuid(), command.Person.FullName.Trim(), command.Person.Email.Trim().ToLower(), command.Person.PhoneNumber.Trim());
+                    if (createPersonResult.IsError)
+                    {
+                        return createPersonResult.Errors;
+                    }
+
+
+                    // 3. إنشاء كيان الـ Domain والتحقق منه
+                    var createUserResult = User.Create(
+                        newGuid,
+                        command.Username.Trim(),
+                        command.Role,
+                        createPersonResult.Value
+                    );
+
+                    if (createUserResult.IsError)
+                    {
+                        return createUserResult.Errors;
+                    }
+
+                    // 5. حفظ الـ Domain User في قاعدة البيانات
+                    _context.Users.Add(createUserResult.Value);
+                    await _context.SaveChangesAsync(cancellationToken);
+
+
+                    // 4. إنشاء المستخدم في Identity عبر IIdentityService بدلاً من UserManager المباشر
+                    // 4. إنشاء المستخدم في Identity مع إسناد الدور
+                    var identityResult = await _identityService.CreateUserAsync(
+                        newGuid.ToString(),
+                        command.Username.Trim(),
+                        command.Password,
+                        command.Role.ToString());
+
+                    if (!identityResult.IsSuccess)
+                    {
+                        await transaction.RollbackAsync(cancellationToken);
+                        return identityResult.Errors;
+                    }
+
+                    await transaction.CommitAsync(cancellationToken);
+
+                    _logger.LogInformation("User with ID {UserId} created successfully.", newGuid);
+                    return createUserResult.Value.ToDto();
+                }
+                catch
+                {
+                    _logger.LogWarning("Failed to save the new user with ID {UserId} to the database. Rolling back Identity creation.", newGuid);
+                    await transaction.RollbackAsync(cancellationToken);
+                    throw;
+                }
+
             }
 
-            // 4. إنشاء المستخدم في Identity عبر IIdentityService بدلاً من UserManager المباشر
-            // 4. إنشاء المستخدم في Identity مع إسناد الدور
-            var identityResult = await _identityService.CreateUserAsync(
-                newGuid.ToString(),
-                command.Username.Trim(),
-                command.Password,
-                command.Role.ToString());
-
-            if (identityResult.IsError)
-            {
-                return identityResult.Errors;
-            }
-
-            // 5. حفظ الـ Domain User في قاعدة البيانات
-            try
-            {
-                _context.Users.Add(createUserResult.Value);
-                await _context.SaveChangesAsync(cancellationToken);
-            }
-            catch
-            {
-                _logger.LogWarning("Failed to save the new user with ID {UserId} to the database. Rolling back Identity creation.", newGuid);
-                await _identityService.DeleteUserAsync(newGuid.ToString());
-                throw;
-            }
-            
-            _logger.LogInformation("User with ID {UserId} created successfully.", newGuid);
-            return createUserResult.Value.ToDto();
         }
+            
     }
 }

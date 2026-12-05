@@ -13,10 +13,7 @@ namespace Masar.Application.Features.Users.Mappers
             return new UserDto
             {
                 UserId = user.Id,
-                PersonId = user.PersonId,
                 Username = user.Username,
-                Role = user.Role,
-                IsDelete = user.IsDelete
             };
         }
 

@@ -15,7 +15,9 @@ namespace Masar.Application.Features.Users.Queries.GetById
 
         public async Task<Result<UserDetailsDto>> Handle(GetUserByIdQuery query, CancellationToken cancellationToken)
         {
-            var user = await _context.Users.Select(x =>
+            var user = await _context.Users
+                .AsNoTracking()
+                .Select(x =>
             new UserDetailsDto
             {
                 UserId = x.Id,

@@ -70,7 +70,7 @@ namespace Masar.Application.Features.Users.Commands.ChangeUserStatus
                     return updateUserResult.Errors;
                 }
 
-                await context.SaveChangesAsync(cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
 
                 // Update Identity User
                 var identityResult = await _identityService.ChangeStatus(
@@ -85,6 +85,7 @@ namespace Masar.Application.Features.Users.Commands.ChangeUserStatus
 
                 await transaction.CommitAsync(cancellationToken);
 
+                _logger.LogInformation("The Status of the user with id {UserId} has been successfully changed.", request.UserID);
                 return Result.Updated;
             }
             catch

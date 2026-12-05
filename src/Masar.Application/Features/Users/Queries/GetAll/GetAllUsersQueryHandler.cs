@@ -14,7 +14,9 @@ namespace Masar.Application.Features.Users.Queries.GetAll
 
         public async Task<Result<List<UserSummaryDto>>> Handle(GetAllUsersQuery query, CancellationToken cancellationToken)
         {
-            var users = await _context.Users.Select(x => new UserSummaryDto
+            var users = await _context.Users
+                .AsNoTracking()
+                .Select(x => new UserSummaryDto
             {
                 UserId = x.Id,
                 Username = x.Username,

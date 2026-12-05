@@ -47,7 +47,7 @@ namespace Masar.Application.Features.Users.Commands.DeleteUser
                 }
 
 
-                await context.SaveChangesAsync(cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
 
                 // Delete Identity User
                 var identityResult = await _identityService.DeleteUserAsync(

@@ -6,6 +6,7 @@ using Masar.Domain.Persons;
 using Masar.Domain.TripStops;
 using System;
 using System.Collections.Generic;
+using System.Net.NetworkInformation;
 
 namespace Masar.Domain.Users;
 
@@ -30,33 +31,37 @@ public partial class User : AuditableEntity
 
     private User(
     Guid id,
-    Guid personId,
     string username,
-    Role role)
+    Role role,
+    Person person)
         :base(id)
     {
-        PersonId = personId;
         Username = username;
         Role = role;
         IsDelete = false;
 
         Status = UserStatus.Active;
+
+        Person = person;
     }
-    public static Result<User> Create(Guid id, Guid personId, string username, Role role)
+    public static Result<User> Create(Guid id, string username, Role role, Person person)
     {
         if (id == Guid.Empty)
         {
             return UserError.UserNotFound;
         }
-        if (personId == Guid.Empty)
-        {
-            return UserError.PersonIdRequired;
-        }
+
         if (string.IsNullOrWhiteSpace(username))
         {
             return UserError.UsernameRequired;
         }
-        return new User(id, personId, username, role);
+
+        if (!Enum.IsDefined(typeof(Role), role))
+        {
+            return UserError.InvalidUserRole;
+        }
+
+        return new User(id, username, role, person);
     }
     public  Result<Updated> Update(Guid personId, string username, Role role)
     {
@@ -68,6 +73,12 @@ public partial class User : AuditableEntity
         {
             return UserError.UsernameRequired;
         }
+
+        if (!Enum.IsDefined(typeof(Role), role))
+        {
+            return UserError.InvalidUserRole;
+        }
+
         return Result.Updated;
     }
 
