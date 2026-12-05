@@ -160,6 +160,41 @@ public class IdentityService(
         return true;
     }
 
+
+    public async Task<Result<bool>> ChangePasswordAsync(
+        string userId,
+        string currentPassword,
+        string newPassword)
+    {
+        var appUser = await _userManager.FindByIdAsync(userId);
+
+        if (appUser is null)
+        {
+            return Error.NotFound(
+                "Identity_User_NotFound",
+                "Identity user not found.");
+        }
+
+        var result = await _userManager.ChangePasswordAsync(
+            appUser,
+            currentPassword,
+            newPassword);
+
+        if (!result.Succeeded)
+        {
+            var errors = string.Join(
+                "; ",
+                result.Errors.Select(e => e.Description));
+
+            return Error.Conflict(
+                "Identity_Password_Update_Failed",
+                errors);
+        }
+
+        return true;
+    }
+
+
     public async Task<Result<bool>> ChangeStatus(string userId, UserStatus status)
     {
         var appUser = await _userManager.FindByIdAsync(userId);

@@ -34,6 +34,28 @@ namespace Masar.API.Controllers
                 Problem);
         }
 
+
+        [HttpPut("me/password")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Changes the current passenger's password.")]
+        [EndpointDescription("Changes the authenticated passenger's password after verifying the current password.")]
+        [EndpointName("ChangeMyPassword")]
+        public async Task<IActionResult> ChangeMyPassword(
+                    [FromBody] ChangePassengerPasswordCommand command,
+                    CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(command, cancellationToken);
+
+            return result.Match(
+                _ => Ok(),
+                Problem);
+        }
+
     }
 
 }
