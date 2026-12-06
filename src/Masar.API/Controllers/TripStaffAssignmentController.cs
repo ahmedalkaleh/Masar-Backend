@@ -29,6 +29,24 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
+
+        [HttpGet("{id:guid}/available-staff")]
+        [ProducesResponseType(typeof(List<StaffDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Retrieves staff available for assignment to a trip.")]
+        [EndpointDescription("Fetches staff members who are not currently assigned to the specified trip, allowing them to be selected for assignment.")]
+        [EndpointName("GetUnassignedStaffForTrip")]
+        public async Task<IActionResult> GetUnassignedStaffForTrip(Guid id, CancellationToken cancellationToken)
+        {
+            var query = new GetUnassignedStaffForTripQuery(id);
+            var result = await sender.Send(query, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
     }
 
 
