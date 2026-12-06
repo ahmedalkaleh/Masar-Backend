@@ -27,7 +27,7 @@ public partial class User : AuditableEntity
     public virtual Role Role { get; set; }
 
     public virtual ICollection<Booking> Bookings { get; private set; } = new List<Booking>();
-    public virtual ICollection<TripStaffAssignment> TripStaffAssignments { get; private set; } = new List<TripStaffAssignment>();
+    public virtual ICollection<TripStaffAssignment> StaffAssignments { get; private set; } = new List<TripStaffAssignment>();
 
     private User() { }
 

@@ -20,7 +20,7 @@ namespace Masar.Application.Features.TripStaffAssignments.Queries.GetUnassignedS
         public async Task<Result<List<StaffDto>>> Handle(GetUnassignedStaffForTripQuery query, CancellationToken ct)
         {
 
-            if (await _context.Trips.AnyAsync(x => x.Id == query.TripID, ct))
+            if (!await _context.Trips.AnyAsync(x => x.Id == query.TripID, ct))
             {
                 _logger.LogWarning("Get unassigned staffs for trip aborted. Trip with id {TripId} not found.", query.TripID);
                 return TripErrors.TripNotFound;

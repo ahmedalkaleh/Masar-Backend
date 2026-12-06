@@ -501,7 +501,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
                 .HasConstraintName("FK_TripStaffAssignments_Trips");
 
             entity.HasOne(e => e.StaffUser)
-                .WithMany()
+                .WithMany(t => t.StaffAssignments)
                 .HasForeignKey(e => e.StaffUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_TripStaffAssignments_Users");

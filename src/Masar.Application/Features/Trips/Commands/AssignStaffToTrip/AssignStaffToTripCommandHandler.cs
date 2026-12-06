@@ -63,9 +63,8 @@ public sealed class AssignStaffToTripCommandHandler(
                 "Only users with the Staff role can be assigned to a trip.");
         }
 
-        if (await _context.TripStaffAssignments.AnyAsync(x => x.TripId == request.TripId &&
-         x.StaffUserId == request.StaffUserId &&
-         x.IsActive,ct))
+        if (trip.StaffAssignments.Any(x => x.TripId == request.TripId &&
+         x.StaffUserId == request.StaffUserId && x.IsActive))
         {
             _logger.LogWarning(
                 "Assign staff aborted: Staff '{StaffUserId}' is already assigned to Trip '{TripId}'.",

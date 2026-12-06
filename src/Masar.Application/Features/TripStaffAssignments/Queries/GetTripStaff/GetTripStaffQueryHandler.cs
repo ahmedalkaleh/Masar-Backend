@@ -20,24 +20,22 @@ namespace Masar.Application.Features.TripStaffAssignments.Queries.GetTripStaff
         public async Task<Result<List<StaffDto>>> Handle(GetTripStaffQuery query, CancellationToken ct)
         {
 
-            if (await _context.Trips.AnyAsync(x => x.Id == query.TripID, ct))
+            if (!await _context.Trips.AnyAsync(x => x.Id == query.TripID, ct))
             {
                 _logger.LogWarning("Get staffs for trip aborted. Trip with id {TripId} not found.", query.TripID);
                 return TripErrors.TripNotFound;
             }
 
-            var staffs = await _context.Users.AsNoTracking()
-                .Where(x => x.Role == Domain.Identity.Role.Staff)
-                .Include(x => x.TripStaffAssignments.Where(x => x.TripId == query.TripID))
-                .Select(x =>
+
+            var staffs = await _context.Users.AsNoTracking().Join(_context.TripStaffAssignments.Where(x => x.TripId == query.TripID && x.IsActive),
+              u => u.Id, a => a.StaffUserId,(u,a) =>
                 new StaffDto
                 {
-                    StaffID = x.Id,
-                    Username = x.Username
+                    StaffID = u.Id,
+                    Username = u.Username
                 })
                 .OrderBy(x => x.Username)
                 .ToListAsync(ct);
-
 
             return staffs;
 
