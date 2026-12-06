@@ -95,5 +95,10 @@ namespace Masar.Domain.Trips
             Error.Conflict(
                 "Trip.TemporalCollisionDetected",
                 "The new trip's schedule overlaps with an existing trip on the same route segment.");
+
+        public static Error StaffAssignmentNotFound =>
+            Error.NotFound(
+                "Trip_StaffAssignmentNotFound",
+                "No active staff assignment was found for the specified trip and staff member.");
     }
 }

@@ -3,6 +3,7 @@ using Masar.Domain.Common;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Identity;
 using Masar.Domain.Persons;
+using Masar.Domain.Trips;
 using Masar.Domain.TripStops;
 using System;
 using System.Collections.Generic;
@@ -26,6 +27,7 @@ public partial class User : AuditableEntity
     public virtual Role Role { get; set; }
 
     public virtual ICollection<Booking> Bookings { get; private set; } = new List<Booking>();
+    public virtual ICollection<TripStaffAssignment> StaffAssignments { get; private set; } = new List<TripStaffAssignment>();
 
     private User() { }
 
