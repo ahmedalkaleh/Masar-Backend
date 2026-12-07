@@ -118,7 +118,7 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
             {
                 foreach (var ticket in book.Tickets)
                 {
-                    var arrivedTicketResult = ticket.TicketArrived();
+                    var arrivedTicketResult = ticket.Arrive();
 
                     if(arrivedTicketResult.IsError)
                     {
