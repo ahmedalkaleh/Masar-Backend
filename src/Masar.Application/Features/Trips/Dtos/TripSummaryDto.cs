@@ -13,6 +13,8 @@ namespace Masar.Application.Features.Trips.Dtos
         public string DestinationStationNameAr { get; set; } = string.Empty;
         public string DestinationStationNameEn { get; set; } = string.Empty;
 
+        public DateTime DepartureTime { get; set; }
+
         public TripStatus Status { get; set; }
     }
 
