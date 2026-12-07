@@ -1,6 +1,8 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Domain.Carriages;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Tickets;
+using Masar.Domain.Trips;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -29,6 +31,20 @@ namespace Masar.Application.Features.Carriages.Commands.DeleteCarriage
                 return CarriageErrors.CarriageNotFound;
             }
 
+
+            if (await _context.Trips.AnyAsync(x => x.TrainId == carriage.TrainId && (x.Status == TripStatus.OnTheWay || x.Status == TripStatus.Scheduled)))
+            {
+                _logger.LogWarning(
+                        "Delete carriage aborted: Carriage '{CarriageId}' belongs to Train '{TrainId}' which has an active or scheduled trip.",
+                        carriage.Id,
+                        carriage.TrainId);
+
+                return Error.Conflict(
+                    "Carriage.HasActiveOrScheduledTrip",
+                    "Cannot delete this carriage because its train has an active or scheduled trip.");
+            }
+
+
             var hasActiveTickets = carriage.Seats.Any(seat =>
                 seat.Tickets.Any(ticket =>
                     !ticket.IsDelete &&
@@ -43,6 +59,7 @@ namespace Masar.Application.Features.Carriages.Commands.DeleteCarriage
 
                 return CarriageErrors.CarriageHasActiveTickets;
             }
+
 
 
             foreach (var seat in carriage.Seats)
