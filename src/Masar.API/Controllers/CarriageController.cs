@@ -1,8 +1,10 @@
 ﻿using Masar.Application.Features.Carriages.Commands.CreateCarriage;
 using Masar.Application.Features.Carriages.Commands.CreateCarriageWithSeats;
+using Masar.Application.Features.Carriages.Commands.DeleteCarriage;
 using Masar.Application.Features.Carriages.Commands.UpdateCarriage;
 using Masar.Application.Features.Carriages.Dtos;
 using Masar.Application.Features.Carriages.Queries.GetCarriageWithSeats;
+using Masar.Application.Features.RouteTemplates.Commands.DeleteRouteTemplate;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -93,5 +95,25 @@ namespace Masar.API.Controllers
             var result = await sender.Send(new GetCarriageWithSeatsQuery(carriageId), cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes a carriage and its associated seats.")]
+        [EndpointDescription("Deletes the specified carriage along with all seats associated with it.")]
+        [EndpointName("DeleteCarriage")]
+        public async Task<IActionResult> DeleteCarriage(Guid id, CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteCarriageCommand
+            {
+                CarriageID = id
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
     }
 }
