@@ -41,5 +41,10 @@ namespace Masar.Domain.Carriages
                 "Carriage.CarriageNumberAlreadyExists",
                 "A carriage with this number already exists for this train.");
 
+        public static Error CarriageHasActiveTickets =>
+            Error.Conflict(
+                "Carriage_HasActiveTickets",
+                "Cannot delete this carriage because one or more of its seats have active tickets.");
+
     }
 }
