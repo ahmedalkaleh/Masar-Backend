@@ -22,6 +22,7 @@ namespace Masar.Application.Features.Trips.Queries.GetAll
                     DestinationStationId = x.DestinationStationId,
                     DestinationStationNameAr = x.DestinationStation.NameAr,
                     DestinationStationNameEn = x.DestinationStation.NameEn,
+                    DepartureTime = x.DepartureTime,
                     Status = x.Status
                 })
                 .OrderBy(x => x.OriginStationNameAr)

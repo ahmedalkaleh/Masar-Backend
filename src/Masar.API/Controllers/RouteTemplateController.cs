@@ -1,9 +1,11 @@
 ﻿using Masar.Application.Features.RouteSegments.Dtos;
 using Masar.Application.Features.RouteSegments.Queries.GetById;
 using Masar.Application.Features.RouteTemplates.Commands.CreateRouteTemplate;
+using Masar.Application.Features.RouteTemplates.Commands.DeleteRouteTemplate;
 using Masar.Application.Features.RouteTemplates.Dtos;
 using Masar.Application.Features.RouteTemplates.Queries.GetAll;
 using Masar.Application.Features.RouteTemplates.Queries.GetById;
+using Masar.Application.Features.Stations.Commands.DeleteStation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -63,5 +65,26 @@ namespace Masar.API.Controllers
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+
+        [HttpDelete("{id:guid}")]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes an existing RouteTemplate.")]
+        [EndpointDescription("Deletes an existing RouteTemplate in the system.")]
+        [EndpointName("DeleteRouteTemplate")]
+        public async Task<IActionResult> DeleteRouteTemplate(Guid id, CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteRouteTemplateCommand
+            {
+                RouteTemplateID = id
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+
     }
 }

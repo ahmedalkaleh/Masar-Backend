@@ -28,7 +28,7 @@ namespace Masar.Domain.RouteTemplates
             string templateName,
             Guid startStationId,
             Guid endStationId,
-            List<RouteTemplateStop>? routeTemplateStops
+            List<RouteTemplateStop> routeTemplateStops
             )
             : base(id)
         {
@@ -43,7 +43,7 @@ namespace Masar.Domain.RouteTemplates
             string templateName,
             Guid startStationId,
             Guid endStationId,
-            List<RouteTemplateStop>? routeTemplateStops
+            List<RouteTemplateStop> routeTemplateStops
             )
         {
             if (string.IsNullOrEmpty(templateName))
