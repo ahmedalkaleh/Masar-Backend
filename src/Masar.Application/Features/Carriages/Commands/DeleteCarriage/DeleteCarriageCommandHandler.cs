@@ -49,7 +49,7 @@ namespace Masar.Application.Features.Carriages.Commands.DeleteCarriage
                 seat.Tickets.Any(ticket =>
                     !ticket.IsDelete &&
                     (ticket.Status == TicketStatus.Pending ||
-                     ticket.Status == TicketStatus.Confirmed)));
+                     ticket.Status == TicketStatus.Confirmed || ticket.Status == TicketStatus.Used)));
 
             if (hasActiveTickets)
             {

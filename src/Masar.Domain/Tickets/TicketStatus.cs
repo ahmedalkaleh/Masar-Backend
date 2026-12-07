@@ -9,6 +9,7 @@ namespace Masar.Domain.Tickets
         Pending,
         Confirmed,
         Used,
+        Arrived,
         Expired,
         Cancelled
     }
