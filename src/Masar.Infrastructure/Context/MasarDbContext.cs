@@ -389,7 +389,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
             entity.Property(e => e.IsUsed).HasDefaultValue(false);
 
-            entity.ToTable(t => t.HasCheckConstraint("CK_Tickets_Status", "[Status] IN ('Pending', 'Confirmed', 'Used', 'Expired', 'Cancelled')"));
+            entity.ToTable(t => t.HasCheckConstraint("CK_Tickets_Status", "[Status] IN ('Pending', 'Confirmed', 'Arrived', 'Used', 'Expired', 'Cancelled')"));
 
             entity.Property(e => e.IsDelete).HasDefaultValue(0, "DF__Tickets__IsDelete__45F365D3");
 

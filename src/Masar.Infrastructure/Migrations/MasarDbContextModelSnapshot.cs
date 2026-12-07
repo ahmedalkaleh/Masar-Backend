@@ -663,7 +663,7 @@ namespace Masar.Infrastructure.Migrations
 
                     b.ToTable("Tickets", t =>
                         {
-                            t.HasCheckConstraint("CK_Tickets_Status", "[Status] IN ('Pending', 'Confirmed', 'Used', 'Expired', 'Cancelled')");
+                            t.HasCheckConstraint("CK_Tickets_Status", "[Status] IN ('Pending', 'Confirmed', 'Arrived', 'Used', 'Expired', 'Cancelled')");
                         });
                 });
 
@@ -1439,7 +1439,7 @@ namespace Masar.Infrastructure.Migrations
             modelBuilder.Entity("Masar.Domain.Trips.TripStaffAssignment", b =>
                 {
                     b.HasOne("Masar.Domain.Users.User", "StaffUser")
-                        .WithMany()
+                        .WithMany("StaffAssignments")
                         .HasForeignKey("StaffUserId")
                         .IsRequired()
                         .HasConstraintName("FK_TripStaffAssignments_Users");
@@ -1593,6 +1593,8 @@ namespace Masar.Infrastructure.Migrations
             modelBuilder.Entity("Masar.Domain.Users.User", b =>
                 {
                     b.Navigation("Bookings");
+
+                    b.Navigation("StaffAssignments");
                 });
 #pragma warning restore 612, 618
         }

@@ -110,6 +110,25 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
                     "Trip cannot be completed before its estimated arrival time.");
             }
 
+
+            var tripWithBookings = await _context.Trips.Include(x => x.Bookings).ThenInclude(x => x.Tickets)
+                .FirstAsync(x => x.Id == command.TripId, ct);
+
+            foreach (var book in tripWithBookings.Bookings)
+            {
+                foreach (var ticket in book.Tickets)
+                {
+                    var arrivedTicketResult = ticket.TicketArrived();
+
+                    if(arrivedTicketResult.IsError)
+                    {
+                        return arrivedTicketResult.Errors;
+                    }
+                }
+
+            }
+
+
             trip.Complete();
 
             await _context.SaveChangesAsync(ct);

@@ -186,4 +186,11 @@ public partial class Ticket : AuditableEntity
         return Result.Updated;
     }
 
+    public Result<Updated> Arrive()
+    {
+        Status = TicketStatus.Arrived;
+
+        return Result.Updated;
+    }
+
 }
