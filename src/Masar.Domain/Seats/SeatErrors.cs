@@ -44,5 +44,25 @@ namespace Masar.Domain.Seats
             Error.Conflict(
                 "Seat.PositionAlreadyExists",
                 "A seat with the specified carriage, row, and column already exists.");
+
+        public static Error SeatsNotFound =>
+            Error.NotFound(
+            "Seat.SeatsNotFound",
+            "One or more of the specified seats were not found.");
+
+        public static Error SeatsHaveActiveTickets =>
+            Error.Conflict(
+            "Seat.SeatsHaveActiveTickets",
+            "Cannot delete the selected seats because one or more of them have active tickets.");
+
+        public static Error EmptySeatsSelection =>
+            Error.Validation(
+            "Seat.EmptySeatsSelection",
+            "At least one seat must be provided.");
+
+        public static Error DuplicateSeatPositions =>
+            Error.Conflict(
+            "Seat.DuplicatePositions",
+            "The request contains duplicate seat positions.");
     }
 }

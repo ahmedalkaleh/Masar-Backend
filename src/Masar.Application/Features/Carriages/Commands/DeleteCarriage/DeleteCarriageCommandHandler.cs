@@ -6,7 +6,6 @@ using Masar.Domain.Trips;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using Masar.Domain.Tickets;
 
 namespace Masar.Application.Features.Carriages.Commands.DeleteCarriage
 {

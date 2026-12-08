@@ -1,4 +1,6 @@
 ﻿using Masar.Application.Features.Seats.Commands.CreateSeat;
+using Masar.Application.Features.Seats.Commands.CreateSeats;
+using Masar.Application.Features.Seats.Commands.DeleteSeats;
 using Masar.Application.Features.Seats.Commands.UpdateSeat;
 using Masar.Application.Features.Seats.Dtos;
 using Masar.Application.Features.Seats.Queries.GetAvailableSeats;
@@ -74,5 +76,56 @@ namespace Masar.API.Controllers
 
             return Ok(seats);
         }
+
+
+        [HttpPost("{id:guid}/seats/bulk")]
+        [ProducesResponseType(StatusCodes.Status201Created)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Creates multiple seats in a carriage.")]
+        [EndpointDescription("Creates multiple seats in the specified carriage. The operation is rejected if the carriage does not exist, the request contains duplicate positions, or any requested position is already occupied.")]
+        [EndpointName("CreateSeats")]
+        public async Task<IActionResult> CreateSeats(
+            Guid id,
+            [FromBody] CreateSeatsCommand request,
+            CancellationToken cancellationToken)
+        {
+            var command = new CreateSeatsCommand
+            {
+                CarriageId = id,
+                Seats = request.Seats
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+
+            return result.Match(response => Ok(response), Problem);
+        }
+
+
+        [HttpDelete("bulk")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes multiple seats.")]
+        [EndpointDescription("Deletes the specified seats in a single operation. The operation is rejected if any seat does not exist or has active tickets.")]
+        [EndpointName("DeleteSeats")]
+        public async Task<IActionResult> DeleteSeats(
+            [FromBody] DeleteSeatsCommand request,
+            CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteSeatsCommand
+            {
+                SeatIDs = request.SeatIDs
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
+        }
+
     }
 }
