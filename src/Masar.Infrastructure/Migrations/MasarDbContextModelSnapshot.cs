@@ -147,7 +147,8 @@ namespace Masar.Infrastructure.Migrations
                         .HasName("PK__Carriage__17FE2DB09A454F45");
 
                     b.HasIndex(new[] { "TrainId", "CarriageNumber" }, "UQ_Train_Carriage")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDelete] = 0");
 
                     b.ToTable("Carriages", t =>
                         {
@@ -443,10 +444,12 @@ namespace Masar.Infrastructure.Migrations
                         .HasName("PK__Seats__311713D35FB839DB");
 
                     b.HasIndex(new[] { "CarriageId", "SeatNumber" }, "UQ_Carriage_Seat")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDelete] = 0");
 
                     b.HasIndex(new[] { "CarriageId", "RowNumber", "ColumnNumber" }, "UQ_Carriage_Seat_1")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[IsDelete] = 0");
 
                     b.ToTable("Seats");
                 });

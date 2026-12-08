@@ -135,13 +135,12 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
 
 
-            entity.HasIndex(e => new { e.TrainId, e.CarriageNumber }, "UQ_Train_Carriage").IsUnique();
+            entity.HasIndex(e => new { e.TrainId, e.CarriageNumber }, "UQ_Train_Carriage")
+                .IsUnique()
+                .HasFilter("[IsDelete] = 0");
 
-           
             entity.Property(e => e.TrainId).HasColumnName("TrainID");
             entity.Property(e => e.TotalSeats).HasColumnType("SMALLINT");
-
-            
 
 
             entity.Property(e => e.CreatedAt).HasDefaultValueSql("(getutcdate())", "DF__Carriages__CreatedAt__45F365D3");
@@ -281,8 +280,14 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
 
 
-            entity.HasIndex(e => new { e.CarriageId, e.SeatNumber }, "UQ_Carriage_Seat").IsUnique();
-            entity.HasIndex(e => new { e.CarriageId, e.RowNumber, e.ColumnNumber }, "UQ_Carriage_Seat_1").IsUnique();
+            entity.HasIndex(e => new { e.CarriageId, e.SeatNumber }, "UQ_Carriage_Seat")
+                .IsUnique()
+                .HasFilter("[IsDelete] = 0");
+
+            entity.HasIndex(e => new { e.CarriageId, e.RowNumber, e.ColumnNumber }, "UQ_Carriage_Seat_1")
+                .IsUnique()
+                .HasFilter("[IsDelete] = 0");
+
 
             entity.Property(e => e.CarriageId).HasColumnName("CarriageID");
             entity.Property(e => e.RowNumber).HasMaxLength(2).IsUnicode(false);
