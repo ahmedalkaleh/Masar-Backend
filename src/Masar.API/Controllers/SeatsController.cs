@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Features.Seats.Commands.CreateSeat;
 using Masar.Application.Features.Seats.Commands.CreateSeats;
+using Masar.Application.Features.Seats.Commands.DeleteSeats;
 using Masar.Application.Features.Seats.Commands.UpdateSeat;
 using Masar.Application.Features.Seats.Dtos;
 using Masar.Application.Features.Seats.Queries.GetAvailableSeats;
@@ -100,6 +101,30 @@ namespace Masar.API.Controllers
             var result = await sender.Send(command, cancellationToken);
 
             return result.Match(response => Ok(response), Problem);
+        }
+
+
+        [HttpDelete("bulk")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Deletes multiple seats.")]
+        [EndpointDescription("Deletes the specified seats in a single operation. The operation is rejected if any seat does not exist or has active tickets.")]
+        [EndpointName("DeleteSeats")]
+        public async Task<IActionResult> DeleteSeats(
+            [FromBody] DeleteSeatsCommand request,
+            CancellationToken cancellationToken)
+        {
+
+            var command = new DeleteSeatsCommand
+            {
+                SeatIDs = request.SeatIDs
+            };
+
+            var result = await sender.Send(command, cancellationToken);
+            return result.Match(_ => NoContent(), Problem);
         }
 
     }
