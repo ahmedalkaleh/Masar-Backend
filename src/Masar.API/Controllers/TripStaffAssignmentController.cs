@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/TripStaffAssignments")]
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class TripStaffAssignmentController(ISender sender) : ApiController
     {
 
