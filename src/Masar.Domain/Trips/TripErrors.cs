@@ -11,10 +11,6 @@ namespace Masar.Domain.Trips
             Error.Validation(
             "Trip.TrainIdRequired",
             "TrainId is required.");
-        public static Error TrainNotFound =>
-            Error.NotFound(
-                "Trip.TrainNotFound",
-                "Train with the specified ID was not found.");
         public static Error OriginStationIdRequired =>
             Error.Validation(
                 "Trip.OriginStationIdRequired",
@@ -31,11 +27,6 @@ namespace Masar.Domain.Trips
             Error.Validation(
                 "Trip.DestinationStationIdRequired",
                 "DestinationStationID is required.");
-
-        public static Error TipNotFound =>
-            Error.NotFound(
-                "Trip.TrainNotFound",
-                "Trip with the specified ID was not found.");
 
         public static Error OriginStationNotFound =>
             Error.NotFound(
@@ -100,5 +91,10 @@ namespace Masar.Domain.Trips
             Error.NotFound(
                 "Trip_StaffAssignmentNotFound",
                 "No active staff assignment was found for the specified trip and staff member.");
+
+        public static Error TrainNotAtOriginStation =>
+            Error.Conflict(
+                "Trip.TrainNotAtOriginStation",
+                "The train is not currently at the trip's origin station.");
     }
 }

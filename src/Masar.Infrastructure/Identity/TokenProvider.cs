@@ -34,7 +34,7 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
 
     public ClaimsPrincipal? GetPrincipalFromExpiredToken(string token)
     {
-        var secret = _configuration["JwtSettings:Secret"]
+        var secret = _configuration["Jwt:Secret"]
             ?? throw new InvalidOperationException("JwtSettings:Secret is not configured.");
 
         var tokenValidationParameters = new TokenValidationParameters
@@ -42,9 +42,9 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret)),
             ValidateIssuer = true,
-            ValidIssuer = _configuration["JwtSettings:Issuer"],
+            ValidIssuer = _configuration["Jwt:Issuer"],
             ValidateAudience = true,
-            ValidAudience = _configuration["JwtSettings:Audience"],
+            ValidAudience = _configuration["Jwt:Audience"],
             ValidateLifetime = false,
             ClockSkew = TimeSpan.Zero
         };

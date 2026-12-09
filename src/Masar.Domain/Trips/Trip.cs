@@ -227,7 +227,25 @@ public partial class Trip : AuditableEntity
             return Error.Conflict("Trip.CannotReschedule", "Completed, cancelled, or deleted trips cannot be rescheduled.");
         }
 
-        if (newDepartureTime < DateTime.UtcNow)
+        DateTime currentTime = DateTime.UtcNow;
+
+        DateTime departureTime = new(
+            newDepartureTime.Year,
+            newDepartureTime.Month,
+            newDepartureTime.Day,
+            newDepartureTime.Hour,
+            newDepartureTime.Minute,
+            0);
+
+        DateTime currentTimeWithoutSeconds = new(
+            currentTime.Year,
+            currentTime.Month,
+            currentTime.Day,
+            currentTime.Hour,
+            currentTime.Minute,
+            0);
+
+        if (departureTime < currentTimeWithoutSeconds)
         {
             return TripErrors.DepartureTimeInPast;
         }

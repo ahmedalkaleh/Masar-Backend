@@ -29,6 +29,7 @@ namespace Masar.Application.Features.Trips.Queries.GetById
                     DepartureTime = x.DepartureTime,
                     Status = x.Status,
                     EstimatedArrivalTime = x.EstimatedArrivalTime,
+                    TrainName = x.Train.Name,
                     TripStops = x.TripStops.Select(x => 
                     new TripStopDetailsDto
                     {

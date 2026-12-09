@@ -18,6 +18,7 @@ namespace Masar.Application.Features.Trips.Dtos
 
         public DateTime DepartureTime { get; set; }
         public DateTime EstimatedArrivalTime { get; set; }
+        public string TrainName { get; set; } = string.Empty;
         public TripStatus Status { get; init; }
         public List<TripStopDetailsDto> TripStops { get; set; } = null!;
     }

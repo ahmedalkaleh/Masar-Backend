@@ -29,7 +29,7 @@ namespace Masar.Application.Features.Trips.Commands.OnTheWayTrip
                     "Trip ID is required.");
             }
 
-            var trip = await _context.Trips
+            var trip = await _context.Trips.Include(x => x.Train)
                 .FirstOrDefaultAsync(
                     t => t.Id == command.TripId && !t.IsDelete,
                     ct);
@@ -87,6 +87,18 @@ namespace Masar.Application.Features.Trips.Commands.OnTheWayTrip
                     "Trip.InvalidStatusForStart",
                     "Only scheduled trips can be started.");
             }
+
+            
+            if(trip.Train.CurrentStationId != trip.OriginStationId)
+            {
+                _logger.LogWarning(
+                    "Start trip aborted: Train '{TrainId}' is not at the origin station of Trip '{TripId}'.",
+                    trip.TrainId,
+                    trip.Id);
+
+                return TripErrors.TrainNotAtOriginStation;
+            }
+
 
             DateTime currentTime = DateTime.UtcNow;
 
