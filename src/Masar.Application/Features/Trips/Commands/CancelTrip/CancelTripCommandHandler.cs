@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Tickets;
 using Masar.Domain.Trips;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -49,10 +50,54 @@ public class CancelTripCommandHandler(
             return Error.Conflict("Trip.InvalidStatusForCancellation", "Trip status does not allow cancellation.");
         }
 
-        trip.Cancel();
-        await _context.SaveChangesAsync(ct);
 
-        _logger.LogInformation("Trip '{TripId}' cancelled successfully.", trip.Id);
-        return Result.Updated;
+        await using var transaction =
+            await _context.Database.BeginTransactionAsync(ct);
+
+        try
+        {
+            // Complete the trip.
+            var tripCompletedResult = trip.Cancel();
+
+            if (tripCompletedResult.IsError)
+            {
+                await transaction.RollbackAsync(ct);
+                return tripCompletedResult.Errors;
+            }
+
+            // Update all tickets directly in the database.
+            await _context.Tickets
+                .Where(t =>
+                    t.Booking.TripId == trip.Id &&
+                    !t.IsDelete)
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(
+                        t => t.Status,
+                        TicketStatus.Cancelled),
+                    ct);
+
+            // Save tracked changes.
+            await _context.SaveChangesAsync(ct);
+
+            // Commit transaction.
+            await transaction.CommitAsync(ct);
+
+            _logger.LogInformation(
+                "Trip '{TripId}' and its tickets completed successfully.",
+                trip.Id);
+
+            return Result.Updated;
+        }
+        catch (Exception ex)
+        {
+            await transaction.RollbackAsync(CancellationToken.None);
+
+            _logger.LogError(
+                ex,
+                "Failed to complete trip '{TripId}'. Transaction rolled back.",
+                trip.Id);
+
+            throw;
+        }
     }
 }

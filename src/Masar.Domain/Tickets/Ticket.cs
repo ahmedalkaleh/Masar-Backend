@@ -193,4 +193,11 @@ public partial class Ticket : AuditableEntity
         return Result.Updated;
     }
 
+    public Result<Updated> Cancel()
+    {
+        Status = TicketStatus.Cancelled;
+
+        return Result.Updated;
+    }
+
 }

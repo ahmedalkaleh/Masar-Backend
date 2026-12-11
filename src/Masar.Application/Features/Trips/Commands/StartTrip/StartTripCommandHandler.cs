@@ -152,7 +152,12 @@ namespace Masar.Application.Features.Trips.Commands.OnTheWayTrip
             }
             // --- Start trip ---
 
-            trip.Start();
+            var tripStartedResult = trip.Start();
+
+            if(tripStartedResult.IsError)
+            {
+                return tripStartedResult.Errors;
+            }
 
             await _context.SaveChangesAsync(ct);
 
