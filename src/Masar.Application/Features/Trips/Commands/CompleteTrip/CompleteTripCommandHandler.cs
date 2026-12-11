@@ -1,6 +1,8 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Tickets;
 using Masar.Domain.Trips;
+using Masar.Domain.Users;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -111,33 +113,56 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
             }
 
 
-            var tripWithBookings = await _context.Trips.Include(x => x.Bookings).ThenInclude(x => x.Tickets)
-                .FirstAsync(x => x.Id == command.TripId, ct);
 
-            foreach (var book in tripWithBookings.Bookings)
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(ct);
+
+            try
             {
-                foreach (var ticket in book.Tickets)
-                {
-                    var arrivedTicketResult = ticket.Arrive();
+                // Complete the trip.
+                var tripCompletedResult = trip.Complete();
 
-                    if(arrivedTicketResult.IsError)
-                    {
-                        return arrivedTicketResult.Errors;
-                    }
+                if (tripCompletedResult.IsError)
+                {
+                    await transaction.RollbackAsync(ct);
+                    return tripCompletedResult.Errors;
                 }
 
+                // Update all tickets directly in the database.
+                await _context.Tickets
+                    .Where(t =>
+                        t.Booking.TripId == trip.Id &&
+                        !t.IsDelete)
+                    .ExecuteUpdateAsync(
+                        setters => setters.SetProperty(
+                            t => t.Status,
+                            TicketStatus.Arrived),
+                        ct);
+
+                // Save tracked changes.
+                await _context.SaveChangesAsync(ct);
+
+                // Commit transaction.
+                await transaction.CommitAsync(ct);
+
+                _logger.LogInformation(
+                    "Trip '{TripId}' and its tickets completed successfully.",
+                    trip.Id);
+
+                return Result.Updated;
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync(CancellationToken.None);
+
+                _logger.LogError(
+                    ex,
+                    "Failed to complete trip '{TripId}'. Transaction rolled back.",
+                    trip.Id);
+
+                throw;
             }
 
-
-            trip.Complete();
-
-            await _context.SaveChangesAsync(ct);
-
-            _logger.LogInformation(
-                "Trip '{TripId}' completed successfully.",
-                trip.Id);
-
-            return Result.Updated;
         }
     }
 }
