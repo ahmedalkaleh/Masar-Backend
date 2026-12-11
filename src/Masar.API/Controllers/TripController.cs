@@ -16,6 +16,7 @@ using Masar.Application.Features.Trips.Queries.GetAll;
 using Masar.Application.Features.Trips.Queries.GetById;
 using Masar.Application.Features.Trips.Queries.GetByTrainId;
 using Masar.Application.Features.Trips.Queries.GetTripCarriages;
+using Masar.Application.Features.Trips.Queries.GetTripCarriageSeats;
 using Masar.Application.Features.Trips.Queries.Search;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -303,6 +304,24 @@ namespace Masar.API.Controllers
         {
             var result = await sender.Send(
                 new GetTripCarriagesQuery(tripId),
+                ct);
+
+            return result.Match(Ok, Problem);
+        }
+
+
+        [HttpGet("{tripId:guid}/carriages/{carriageId:guid}/seats")]
+        [ProducesResponseType(typeof(TripCarriageSeatsDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [EndpointSummary("Gets seats and their booking status for a carriage in a trip.")]
+        [EndpointName("GetTripCarriageSeats")]
+        public async Task<IActionResult> GetTripCarriageSeats(
+        Guid tripId,
+        Guid carriageId,
+        CancellationToken ct)
+        {
+            var result = await sender.Send(
+                new GetTripCarriageSeatsQuery(tripId, carriageId),
                 ct);
 
             return result.Match(Ok, Problem);
