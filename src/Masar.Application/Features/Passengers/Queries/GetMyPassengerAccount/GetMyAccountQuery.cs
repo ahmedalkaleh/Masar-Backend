@@ -9,6 +9,6 @@ using System.Text;
 
 namespace Masar.Application.Features.Passengers.Queries.GetMyPassengerAccount
 {
-    public sealed record GetMyPassengerAccountQuery : IRequest<Result<PassengerAccountDto>>;
+    public sealed record GetMyAccountQuery : IRequest<Result<AccountDto>>;
 
 }

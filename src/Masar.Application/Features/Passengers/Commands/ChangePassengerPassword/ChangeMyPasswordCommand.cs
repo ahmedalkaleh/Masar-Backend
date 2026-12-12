@@ -8,7 +8,7 @@ using System.Text;
 
 namespace Masar.Application.Features.Passengers.Commands.ChangePassengerPassword
 {
-    public sealed record ChangePassengerPasswordCommand : IRequest<Result<Updated>>
+    public sealed record ChangeMyPasswordCommand : IRequest<Result<Updated>>
     {
         public string CurrentPassword { get; set; } = null!;
 
