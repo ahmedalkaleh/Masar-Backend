@@ -30,7 +30,7 @@ namespace Masar.Application.Features.Passengers.Commands.ChangePassengerPassword
             if (!Guid.TryParse(userIdClaim, out var userId))
             {
                 _logger.LogWarning(
-                    "Passenger password change failed because the authenticated user's ID claim is missing or invalid.");
+                    "Account password change failed because the authenticated user's ID claim is missing or invalid.");
 
                 return Error.Unauthorized(
                     "Invalid_User_Identity",
