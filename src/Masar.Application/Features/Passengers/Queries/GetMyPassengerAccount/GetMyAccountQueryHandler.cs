@@ -9,18 +9,18 @@ using System.Security.Claims;
 
 namespace Masar.Application.Features.Passengers.Queries.GetMyPassengerAccount
 {
-    public class GetMyPassengerAccountQueryHandler(
+    public class GetMyAccountQueryHandler(
         IAppDbContext context,
-        ILogger<GetMyPassengerAccountQueryHandler> logger,
+        ILogger<GetMyAccountQueryHandler> logger,
         IHttpContextAccessor httpContextAccessor)
-        : IRequestHandler<GetMyPassengerAccountQuery, Result<PassengerAccountDto>>
+        : IRequestHandler<GetMyAccountQuery, Result<AccountDto>>
     {
         private readonly IAppDbContext _context = context;
-        private readonly ILogger<GetMyPassengerAccountQueryHandler> _logger = logger;
+        private readonly ILogger<GetMyAccountQueryHandler> _logger = logger;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
-        public async Task<Result<PassengerAccountDto>> Handle(
-            GetMyPassengerAccountQuery query,
+        public async Task<Result<AccountDto>> Handle(
+            GetMyAccountQuery query,
             CancellationToken cancellationToken)
         {
             // 1. Extract the authenticated user's ID from JWT claims.
@@ -43,8 +43,8 @@ namespace Masar.Application.Features.Passengers.Queries.GetMyPassengerAccount
             var passenger = await _context.Users
                 .AsNoTracking()
                 .Where(x => x.Id == userId &&
-                            x.Role == Domain.Identity.Role.Passenger)
-                .Select(x => new PassengerAccountDto
+                            (x.Role == Domain.Identity.Role.Passenger || x.Role == Domain.Identity.Role.Staff))
+                .Select(x => new AccountDto
                 {
                     UserId = x.Id,
                     Username = x.Username,

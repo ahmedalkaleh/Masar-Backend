@@ -7,18 +7,18 @@ using System.Security.Claims;
 
 namespace Masar.Application.Features.Passengers.Commands.ChangePassengerPassword
 {
-    public class ChangePassengerPasswordCommandHandler(
+    public class ChangeMyPasswordCommandHandler(
         IIdentityService identityService,
-        ILogger<ChangePassengerPasswordCommandHandler> logger,
+        ILogger<ChangeMyPasswordCommandHandler> logger,
         IHttpContextAccessor httpContextAccessor)
-        : IRequestHandler<ChangePassengerPasswordCommand, Result<Updated>>
+        : IRequestHandler<ChangeMyPasswordCommand, Result<Updated>>
     {
         private readonly IIdentityService _identityService = identityService;
-        private readonly ILogger<ChangePassengerPasswordCommandHandler> _logger = logger;
+        private readonly ILogger<ChangeMyPasswordCommandHandler> _logger = logger;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
         public async Task<Result<Updated>> Handle(
-            ChangePassengerPasswordCommand command,
+            ChangeMyPasswordCommand command,
             CancellationToken cancellationToken)
         {
             // 1. Extract the authenticated user's ID from JWT claims.

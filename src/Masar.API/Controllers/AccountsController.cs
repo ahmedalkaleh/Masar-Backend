@@ -8,24 +8,24 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
 
-    [Authorize(Roles = "Passenger")]
+    [Authorize(Roles = "Passenger,Staff")]
     [ApiController]
-    [Route("api/passengers")]
-    public class PassengersController(ISender sender) : ApiController
+    [Route("api/accounts")]
+    public class AccountsController(ISender sender) : ApiController
     {
         [HttpGet("me")]
-        [ProducesResponseType(typeof(PassengerAccountDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(AccountDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-        [EndpointSummary("Retrieves the current passenger's account.")]
-        [EndpointDescription("Returns the account information of the currently authenticated passenger.")]
-        [EndpointName("GetMyPassengerAccount")]
-        public async Task<IActionResult> GetMyPassengerAccount(
+        [EndpointSummary("Retrieves the current user's account.")]
+        [EndpointDescription("Returns the account information of the currently authenticated user.")]
+        [EndpointName("GetMyAccount")]
+        public async Task<IActionResult> GetMyAccount(
             CancellationToken cancellationToken)
         {
-            var query = new GetMyPassengerAccountQuery();
+            var query = new GetMyAccountQuery();
 
             var result = await sender.Send(query, cancellationToken);
 
@@ -42,11 +42,11 @@ namespace Masar.API.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
-        [EndpointSummary("Changes the current passenger's password.")]
-        [EndpointDescription("Changes the authenticated passenger's password after verifying the current password.")]
+        [EndpointSummary("Changes the current user's password.")]
+        [EndpointDescription("Changes the authenticated user's password after verifying the current password.")]
         [EndpointName("ChangeMyPassword")]
         public async Task<IActionResult> ChangeMyPassword(
-                    [FromBody] ChangePassengerPasswordCommand command,
+                    [FromBody] ChangeMyPasswordCommand command,
                     CancellationToken cancellationToken)
         {
             var result = await sender.Send(command, cancellationToken);

@@ -20,8 +20,11 @@ namespace Masar.API.Controllers
 
 
     [Route("api/persons")]
+    [Authorize(Roles = "Admin")]
     public sealed class PersonsController(ISender sender) : ApiController
     {
+
+        [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPost]
         [AllowAnonymous]
         [ProducesResponseType(typeof(PersonDto), StatusCodes.Status201Created)]
@@ -36,6 +39,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created,response), Problem);
         }
 
+        [ApiExplorerSettings(IgnoreApi = true)]
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(PersonDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

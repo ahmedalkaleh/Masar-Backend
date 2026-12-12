@@ -7,7 +7,7 @@ using System.Text;
 
 namespace Masar.Application.Features.Passengers.Commands.ChangePassengerPassword
 {
-    public class ChangePassengerPasswordCommandValidator : AbstractValidator<ChangePassengerPasswordCommand>
+    public class ChangePassengerPasswordCommandValidator : AbstractValidator<ChangeMyPasswordCommand>
     {
         public ChangePassengerPasswordCommandValidator()
         {
