@@ -1,12 +1,14 @@
-using System;
-using System.Linq;
-using System.Threading.Tasks;
 using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Identity.Dtos;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Identity;
 using Masar.Domain.Users;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using System;
+using System.Data;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace Masar.Infrastructure.Identity;
 
@@ -52,7 +54,7 @@ public class IdentityService(
     {
         // 1. البحث باستخدام اسم المستخدم بدلاً من الإيميل
         var user = await _userManager.FindByNameAsync(userName);
-
+        
         if (user is null)
         {
             return Error.NotFound("User_Not_Found", $"User with username '{userName}' not found");
@@ -71,6 +73,53 @@ public class IdentityService(
         }
 
         // 4. إرجاع الـ Dto مع الـ Roles والـ Claims
+        return new AppUserDto(
+            user.Id,
+            user.UserName!,
+            await _userManager.GetRolesAsync(user),
+            await _userManager.GetClaimsAsync(user));
+    }
+
+    public async Task<Result<AppUserDto>> AuthenticateAsync(
+        string userName,
+        string password,
+        string role)
+    {
+        // 1. Find user by username.
+        var user = await _userManager.FindByNameAsync(userName);
+
+        if (user is null)
+        {
+            return Error.Unauthorized(
+                "Invalid_Credentials",
+                "Username or password is incorrect.");
+        }
+
+        // 2. Verify password.
+        if (!await _userManager.CheckPasswordAsync(user, password))
+        {
+            return Error.Unauthorized(
+                "Invalid_Credentials",
+                "Username or password is incorrect.");
+        }
+
+        // 3. Check account status.
+        if (user.Status == Domain.Users.UserStatus.Inactive)
+        {
+            return Error.Forbidden(
+                "User_Inactive",
+                "Your account is inactive. Please contact the administrator to activate your account.");
+        }
+
+        // 4. Verify requested role.
+        if (!await _userManager.IsInRoleAsync(user, role))
+        {
+            return Error.Forbidden(
+                "Role_Mismatch",
+                "You are not authorized to access this application.");
+        }
+
+        // 5. Return authenticated user information.
         return new AppUserDto(
             user.Id,
             user.UserName!,
