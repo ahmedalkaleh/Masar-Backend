@@ -18,7 +18,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
 {
     private readonly IAppDbContext _context = context;
     private readonly ITrainLiveLocationNotifier _notifier = notifier;
-    private readonly  IUser _currentUserService = currentUserService;
+    private readonly IUser _currentUserService = currentUserService;
     private readonly ILogger<UpdateTrainLiveLocationCommandHandler> _logger = logger;
 
     public async Task<Result<Updated>> Handle(
@@ -106,6 +106,39 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
                 return TrainLiveLocationErrors.SegmentNotInTrip;
         }
 
+        // 4.5. Calculate trip progress percentage automatically.
+        var stations = await _context.Stations
+            .AsNoTracking()
+            .Where(s => s.Id == trip.OriginStationId || s.Id == trip.DestinationStationId)
+            .ToListAsync(cancellationToken);
+
+        var originStation = stations.FirstOrDefault(s => s.Id == trip.OriginStationId);
+        var destinationStation = stations.FirstOrDefault(s => s.Id == trip.DestinationStationId);
+
+        double progressPercentage = 0;
+
+        if (originStation is not null && destinationStation is not null)
+        {
+            var totalDistanceKm = CalculateHaversineDistanceKm(
+                (double)originStation.Latitude,
+                (double)originStation.Longitude,
+                (double)destinationStation.Latitude,
+                (double)destinationStation.Longitude);
+
+            var remainingDistanceKm = CalculateHaversineDistanceKm(
+                (double)request.Latitude,
+                (double)request.Longitude,
+                (double)destinationStation.Latitude,
+                (double)destinationStation.Longitude);
+
+            if (totalDistanceKm > 0)
+            {
+                progressPercentage = Math.Round(
+                    Math.Clamp(((totalDistanceKm - remainingDistanceKm) / totalDistanceKm) * 100.0, 0, 100),
+                    2);
+            }
+        }
+
         // 5. Create new location record.
         var lastUpdatedUtc = DateTime.UtcNow;
 
@@ -113,6 +146,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
             Guid.NewGuid(),
             trip.Id,
             request.CurrentSegmentId,
+            progressPercentage,
             request.Latitude,
             request.Longitude,
             request.SpeedKmh,
@@ -140,6 +174,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         var message = new LiveLocationUpdateMessage(
             trip.Id,
             request.CurrentSegmentId,
+            locationResult.Value.ProgressPercentage,
             request.Latitude,
             request.Longitude,
             request.SpeedKmh,
@@ -163,11 +198,31 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
 
         // 11. Log successful operation.
         _logger.LogInformation(
-            "Live location updated for Trip {TripId}. Latitude: {Latitude}, Longitude: {Longitude}",
+            "Live location updated for Trip {TripId}. Progress: {Progress}%, Latitude: {Latitude}, Longitude: {Longitude}",
             trip.Id,
+            locationResult.Value.ProgressPercentage,
             request.Latitude,
             request.Longitude);
 
         return Result.Updated;
+    }
+
+    private static double CalculateHaversineDistanceKm(
+        double lat1,
+        double lon1,
+        double lat2,
+        double lon2)
+    {
+        const double earthRadiusKm = 6371.0;
+
+        var dLat = (lat2 - lat1) * Math.PI / 180.0;
+        var dLon = (lon2 - lon1) * Math.PI / 180.0;
+
+        var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2) +
+                Math.Cos(lat1 * Math.PI / 180.0) * Math.Cos(lat2 * Math.PI / 180.0) *
+                Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+
+        var c = 2 * Math.Atan2(Math.Sqrt(a), Math.Sqrt(1 - a));
+        return earthRadiusKm * c;
     }
 }

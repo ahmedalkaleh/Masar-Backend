@@ -442,13 +442,19 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.HasQueryFilter(x => x.IsDelete == false);
 
         });
-        
         modelBuilder.Entity<TrainLiveLocation>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__TrainLiv__A58A3418F1E17E41");
             entity.Property(e => e.Id).HasColumnName("Id").ValueGeneratedNever();
 
             entity.HasIndex(e => new { e.TripId, e.LastUpdatedUtcdatetime2 }, "IX_LiveLocations_Trip");
+
+            entity.Property(e => e.ProgressPercentage)
+                .HasDefaultValue(0.0);
+
+            entity.ToTable(t => t.HasCheckConstraint(
+                "CK_TrainLiveLocations_ProgressPercentage",
+                "[ProgressPercentage] >= 0 AND [ProgressPercentage] <= 100"));
 
             entity.Property(e => e.CurrentLatitude).HasColumnType("decimal(9, 6)");
             entity.Property(e => e.CurrentLongitude).HasColumnType("decimal(9, 6)");
@@ -475,9 +481,7 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
             // Global query filter to exclude soft-deleted entities
             entity.HasQueryFilter(x => x.IsDelete == false);
-
         });
-
         modelBuilder.Entity<TripStaffAssignment>(entity =>
         {
             entity.ToTable("TripStaffAssignments");

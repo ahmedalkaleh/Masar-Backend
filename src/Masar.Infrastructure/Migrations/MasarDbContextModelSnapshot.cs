@@ -715,6 +715,9 @@ namespace Masar.Infrastructure.Migrations
                         .HasColumnName("LastUpdatedUTCDatetime2")
                         .HasDefaultValueSql("(getutcdate())");
 
+                    b.Property<double>("ProgressPercentage")
+                        .HasColumnType("float");
+
                     b.Property<Guid>("TripId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("TripID");

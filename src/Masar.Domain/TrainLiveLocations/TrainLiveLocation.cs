@@ -1,5 +1,4 @@
-﻿
-using Masar.Domain.Common;
+﻿using Masar.Domain.Common;
 using Masar.Domain.Common.Results;
 using Masar.Domain.RouteSegments;
 using Masar.Domain.Trips;
@@ -11,6 +10,8 @@ public class TrainLiveLocation : AuditableEntity
     public Guid TripId { get; private set; }
 
     public Guid? CurrentSegmentId { get; private set; }
+
+    public double ProgressPercentage { get; private set; }
 
     public decimal CurrentLatitude { get; private set; }
 
@@ -34,6 +35,7 @@ public class TrainLiveLocation : AuditableEntity
         Guid id,
         Guid tripId,
         Guid? currentSegmentId,
+        double progressPercentage,
         decimal latitude,
         decimal longitude,
         decimal speedKmh,
@@ -43,6 +45,7 @@ public class TrainLiveLocation : AuditableEntity
     {
         TripId = tripId;
         CurrentSegmentId = currentSegmentId;
+        ProgressPercentage = Math.Round(Math.Clamp(progressPercentage, 0, 100), 2);
         CurrentLatitude = latitude;
         CurrentLongitude = longitude;
         CurrentSpeedKmh = speedKmh;
@@ -55,6 +58,7 @@ public class TrainLiveLocation : AuditableEntity
         Guid id,
         Guid tripId,
         Guid? currentSegmentId,
+        double progressPercentage,
         decimal latitude,
         decimal longitude,
         decimal speedKmh,
@@ -86,6 +90,7 @@ public class TrainLiveLocation : AuditableEntity
             id,
             tripId,
             currentSegmentId,
+            progressPercentage,
             latitude,
             longitude,
             speedKmh,

@@ -52,6 +52,7 @@ public sealed class GetTrainLiveLocationHistoryQueryHandler(
                 x.Id,
                 x.TripId,
                 x.CurrentSegmentId,
+                x.ProgressPercentage,
                 x.CurrentLatitude,
                 x.CurrentLongitude,
                 x.CurrentSpeedKmh,

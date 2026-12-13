@@ -15,6 +15,7 @@ public sealed record TrainLiveLocationHistoryItem(
     Guid Id,
     Guid TripId,
     Guid? CurrentSegmentId,
+    double ProgressPercentage,
     decimal Latitude,
     decimal Longitude,
     decimal SpeedKmh,

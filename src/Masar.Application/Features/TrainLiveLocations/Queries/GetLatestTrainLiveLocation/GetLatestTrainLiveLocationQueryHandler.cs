@@ -1,5 +1,4 @@
-﻿
-using Masar.Application.Common.Interfaces;
+﻿using Masar.Application.Common.Interfaces;
 using Masar.Domain.Common.Results;
 using Masar.Domain.TrainLiveLocations;
 using MediatR;
@@ -35,6 +34,7 @@ public sealed class GetLatestTrainLiveLocationQueryHandler(
             .Select(x => new TrainLiveLocationResponse(
                 x.TripId,
                 x.CurrentSegmentId,
+                x.ProgressPercentage,
                 x.CurrentLatitude,
                 x.CurrentLongitude,
                 x.CurrentSpeedKmh,
