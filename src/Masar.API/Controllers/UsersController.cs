@@ -85,7 +85,7 @@ namespace Masar.API.Controllers
             var result = await sender.Send(command, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
-
+        [Authorize(Roles = "Admin,Staff,Passenger")]
         [HttpGet("{id:guid}")]
         [ProducesResponseType(typeof(UserDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
