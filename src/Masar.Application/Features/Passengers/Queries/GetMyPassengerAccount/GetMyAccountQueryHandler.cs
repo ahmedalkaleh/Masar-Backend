@@ -32,7 +32,7 @@ namespace Masar.Application.Features.Passengers.Queries.GetMyPassengerAccount
             if (!Guid.TryParse(userIdClaim, out var userId))
             {
                 _logger.LogWarning(
-                    "Failed to retrieve passenger account because the authenticated user's ID claim is missing or invalid.");
+                    "Failed to retrieve account because the authenticated user's ID claim is missing or invalid.");
 
                 return Error.Unauthorized(
                     "Invalid_User_Identity",

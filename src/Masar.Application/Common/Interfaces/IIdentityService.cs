@@ -12,6 +12,7 @@ public interface IIdentityService
 
     Task<Result<AppUserDto>> AuthenticateAsync(string UserName, string password);
 
+    Task<Result<AppUserDto>> AuthenticateAsync(string UserName, string password, string role);
     Task<Result<AppUserDto>> GetUserByIdAsync(string userId);
 
     Task<string?> GetUserNameAsync(string userId);

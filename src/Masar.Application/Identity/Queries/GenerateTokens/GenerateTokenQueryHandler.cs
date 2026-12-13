@@ -17,7 +17,7 @@ public class GenerateTokenQueryHandler( IIdentityService identityService, IToken
 
     public async Task<Result<TokenResponse>> Handle(GenerateTokenQuery query, CancellationToken ct)
     {
-        var userResponse = await _identityService.AuthenticateAsync(query.UserName, query.Password);
+        var userResponse = await _identityService.AuthenticateAsync(query.UserName, query.Password, query.Role.ToString());
 
         if (userResponse.IsError)
         {
