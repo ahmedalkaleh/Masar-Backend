@@ -719,7 +719,9 @@ namespace Masar.Infrastructure.Migrations
                         .HasDefaultValueSql("(getutcdate())");
 
                     b.Property<double>("ProgressPercentage")
-                        .HasColumnType("float");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("float")
+                        .HasDefaultValue(0.0);
 
                     b.Property<Guid>("TripId")
                         .HasColumnType("uniqueidentifier")
@@ -732,7 +734,10 @@ namespace Masar.Infrastructure.Migrations
 
                     b.HasIndex(new[] { "TripId", "LastUpdatedUtcdatetime2" }, "IX_LiveLocations_Trip");
 
-                    b.ToTable("TrainLiveLocations");
+                    b.ToTable("TrainLiveLocations", t =>
+                        {
+                            t.HasCheckConstraint("CK_TrainLiveLocations_ProgressPercentage", "[ProgressPercentage] >= 0 AND [ProgressPercentage] <= 100");
+                        });
                 });
 
             modelBuilder.Entity("Masar.Domain.Trains.Train", b =>
