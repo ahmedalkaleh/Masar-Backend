@@ -16,11 +16,20 @@ namespace Masar.Infrastructure.Migrations
                 type: "float",
                 nullable: false,
                 defaultValue: 0.0);
+
+            migrationBuilder.AddCheckConstraint(
+                name: "CK_TrainLiveLocations_ProgressPercentage",
+                table: "TrainLiveLocations",
+                sql: "[ProgressPercentage] >= 0 AND [ProgressPercentage] <= 100");
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
+            migrationBuilder.DropCheckConstraint(
+                name: "CK_TrainLiveLocations_ProgressPercentage",
+                table: "TrainLiveLocations");
+
             migrationBuilder.DropColumn(
                 name: "ProgressPercentage",
                 table: "TrainLiveLocations");
