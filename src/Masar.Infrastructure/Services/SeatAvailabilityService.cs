@@ -88,6 +88,7 @@ public sealed class SeatAvailabilityService(
     }
 
     private IQueryable<Ticket> GetBlockingTicketsQuery(
+        Guid tripId,
         Guid seatId,
         int start,
         int end)
@@ -98,6 +99,7 @@ public sealed class SeatAvailabilityService(
             .Where(ticket =>
                 !ticket.IsDelete &&
                 !ticket.Booking.IsDelete &&
+                ticket.Booking.TripId == tripId &&
                 ticket.SeatId == seatId &&
                 ticket.StartStopOrder < end &&
                 start < ticket.EndStopOrder &&
@@ -114,7 +116,6 @@ public sealed class SeatAvailabilityService(
                     )
                 ));
     }
-
     public async Task<bool> IsSeatAvailableAsync(
         Guid tripId,
         Guid seatId,
@@ -144,10 +145,11 @@ public sealed class SeatAvailabilityService(
             return false;
 
         var hasBlockingTicket = await GetBlockingTicketsQuery(
-                seatId,
-                bounds.Start,
-                bounds.End)
-            .AnyAsync(cancellationToken);
+        tripId,
+        seatId,
+        bounds.Start,
+        bounds.End)
+        .AnyAsync(cancellationToken);
 
         return !hasBlockingTicket;
     }
@@ -155,6 +157,7 @@ public sealed class SeatAvailabilityService(
     public async Task<IReadOnlyList<AvailableSeatDto>>
         GetAvailableSeatsAsync(
             Guid tripId,
+            Guid carriageId,
             Guid boardingStationId,
             Guid alightingStationId,
             CancellationToken cancellationToken)
@@ -172,6 +175,7 @@ public sealed class SeatAvailabilityService(
 
         var seats = await _context.Seats
             .AsNoTracking()
+            .Where(seat => seat.CarriageId == carriageId)
             .Where(seat =>
                 seat.IsActive &&
                 seat.Carriage.Train.Trips.Any(

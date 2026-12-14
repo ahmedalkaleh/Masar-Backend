@@ -17,6 +17,7 @@ using Masar.Application.Features.Trips.Queries.GetById;
 using Masar.Application.Features.Trips.Queries.GetByTrainId;
 using Masar.Application.Features.Trips.Queries.GetTripCarriages;
 using Masar.Application.Features.Trips.Queries.GetTripCarriageSeats;
+using Masar.Application.Features.Trips.Queries.GetTripCarriagesForPassenger;
 using Masar.Application.Features.Trips.Queries.Search;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -25,9 +26,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/Trips")]
-    [Authorize(Roles = "Admin")]
     public class TripController(ISender sender) : ApiController
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ProducesResponseType(typeof(TripDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -43,7 +44,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{id:guid}/start")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -61,7 +62,7 @@ namespace Masar.API.Controllers
             return result.Match(_ => NoContent(), Problem);
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{id:guid}/cancel")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -79,7 +80,7 @@ namespace Masar.API.Controllers
             return result.Match(_ => NoContent(), Problem);
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{id:guid}/complete")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -97,6 +98,8 @@ namespace Masar.API.Controllers
             return result.Match(_ => NoContent(), Problem);
         }
 
+
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{id:guid}/reschedule")]
         [ProducesResponseType(typeof(TripDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -247,6 +250,8 @@ namespace Masar.API.Controllers
             var result = await sender.Send(query, cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+        [Authorize(Roles = "Admin")]
         [HttpPost("{tripId:guid}/staff/{staffUserId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -269,6 +274,8 @@ namespace Masar.API.Controllers
             return result.Match(_ => NoContent(), Problem);
         }
 
+
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{tripId:guid}/staff/{staffUserId:guid}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -291,7 +298,7 @@ namespace Masar.API.Controllers
         }
 
 
-
+        [Authorize(Roles = "Admin")]
         [HttpGet("{tripId:guid}/carriages")]
         [ProducesResponseType(typeof(TripCarriagesDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -310,6 +317,7 @@ namespace Masar.API.Controllers
         }
 
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("{tripId:guid}/carriages/{carriageId:guid}/seats")]
         [ProducesResponseType(typeof(TripCarriageSeatsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
@@ -326,6 +334,32 @@ namespace Masar.API.Controllers
 
             return result.Match(Ok, Problem);
         }
+
+
+        [Authorize(Roles = "Admin,Passenger")]
+        [HttpGet("trips/{tripId:guid}/carriages")]
+        [ProducesResponseType(typeof(List<TripCarriagesWithDetailsDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [EndpointSummary("Retrieves trip carriages for a passenger.")]
+        [EndpointDescription("Returns all active carriages of the specified trip, including total seats and booked seats.")]
+        [EndpointName("GetTripCarriagesForPassenger")]
+        public async Task<IActionResult> GetTripCarriagesForPassenger(
+            [FromRoute] Guid tripId,
+            CancellationToken ct)
+        {
+            var query = new GetTripCarriagesForPassengerQuery(tripId);
+
+            var result = await sender.Send(query, ct);
+
+            return result.Match(
+                response => Ok(response),
+                Problem);
+        }
+
+
 
     }
 }

@@ -70,6 +70,7 @@ public class GetBookingByIdQueryHandler(
                         StartStopOrder = t.StartStopOrder,
                         EndStopOrder = t.EndStopOrder,
                         Price = t.Price,
+                        QrcodeHash = b.PaymentStatus == PaymentStatus.Paid ? t.QrcodeHash : null,
                         Status = t.Status,
                         IsUsed = t.IsUsed
                     }).ToList()

@@ -19,6 +19,5 @@ public sealed record TrainLiveLocationHistoryItem(
     decimal Latitude,
     decimal Longitude,
     decimal SpeedKmh,
-    int DelayMinutes,
     DateTime LastUpdatedUtc
 );

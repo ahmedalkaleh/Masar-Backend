@@ -56,7 +56,6 @@ public sealed class GetTrainLiveLocationHistoryQueryHandler(
                 x.CurrentLatitude,
                 x.CurrentLongitude,
                 x.CurrentSpeedKmh,
-                x.DelayMinutes,
                 x.LastUpdatedUtcdatetime2))
             .ToListAsync(cancellationToken);
 

@@ -1,12 +1,13 @@
-﻿using Masar.Application.Features.Bookings.Commands.CreateBooking;
+﻿using Masar.Application.Features.Bookings.Commands.CancelBooking;
+using Masar.Application.Features.Bookings.Commands.CreateBooking;
 using Masar.Application.Features.Bookings.Dtos;
 using Masar.Application.Features.Bookings.Queries.GetBookingById;
 using Masar.Application.Features.Bookings.Queries.GetPassengerBookings;
 using Masar.Domain.Bookings;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
 namespace Masar.API.Controllers
 {
     [Route("api/Bookings")]
@@ -30,17 +31,17 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
-        [HttpGet("passenger/{passengerId:guid}")]
+        [HttpGet("Bookings/my")]
         [ProducesResponseType(typeof(List<PassengerBookingSummaryDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
-        [EndpointSummary("Gets all bookings for a specific passenger.")]
+        [EndpointSummary("Gets all bookings for the current passenger.")]
         [EndpointName("GetPassengerBookings")]
         public async Task<IActionResult> GetPassengerBookings(Guid passengerId, CancellationToken cancellationToken)
         {
-            var result = await sender.Send(new GetPassengerBookingsQuery(passengerId), cancellationToken);
+            var result = await sender.Send(new GetPassengerBookingsQuery(), cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
 
@@ -57,5 +58,30 @@ namespace Masar.API.Controllers
             var result = await sender.Send(new GetBookingByIdQuery(bookingId), cancellationToken);
             return result.Match(response => Ok(response), Problem);
         }
+
+
+        [Authorize(Roles = "Passenger")]
+        [HttpPut("{bookingId:guid}/cancel")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+        [EndpointSummary("Cancels a booking and all its active tickets.")]
+        [EndpointName("CancelBooking")]
+        public async Task<IActionResult> CancelBooking(
+        Guid bookingId,
+        CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(
+                new CancelBookingCommand(bookingId),
+                cancellationToken);
+
+            return result.Match(_ => NoContent(), Problem);
+        }
+
+
     }
 }
