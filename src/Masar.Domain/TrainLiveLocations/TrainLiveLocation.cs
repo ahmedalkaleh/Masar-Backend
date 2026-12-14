@@ -19,8 +19,6 @@ public class TrainLiveLocation : AuditableEntity
 
     public decimal CurrentSpeedKmh { get; private set; }
 
-    public int DelayMinutes { get; private set; }
-
     public DateTime LastUpdatedUtcdatetime2 { get; private set; }
 
     public bool IsDelete { get; private set; }
@@ -49,7 +47,6 @@ public class TrainLiveLocation : AuditableEntity
         CurrentLatitude = latitude;
         CurrentLongitude = longitude;
         CurrentSpeedKmh = speedKmh;
-        DelayMinutes = delayMinutes;
         LastUpdatedUtcdatetime2 = lastUpdatedUtc;
         IsDelete = false;
     }

@@ -11,9 +11,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/seats")]
-    [Authorize(Roles = "Admin")]
     public class SeatsController(ISender sender) : ApiController
     {
+
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ProducesResponseType(typeof(SeatDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -29,6 +30,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(SeatDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -55,7 +57,7 @@ namespace Masar.API.Controllers
         /// <summary>
         /// Gets the seats available for a trip between two stations.
         /// </summary>
-        [HttpGet("available/{tripId:guid}")]
+        [HttpGet("available/{tripId:guid}/{carriageId:guid}")]
         [Authorize(Roles = "Admin,Passenger")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -63,12 +65,14 @@ namespace Masar.API.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
         public async Task<IActionResult> GetAvailableSeats(
             [FromRoute] Guid tripId,
+            [FromRoute] Guid carriageId,
             [FromQuery] Guid boardingStationId,
             [FromQuery] Guid alightingStationId,
             CancellationToken cancellationToken)
         {
             var query = new GetAvailableSeatsQuery(
                 tripId,
+                carriageId,
                 boardingStationId,
                 alightingStationId);
 
@@ -78,6 +82,7 @@ namespace Masar.API.Controllers
         }
 
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{id:guid}/seats/bulk")]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -104,6 +109,7 @@ namespace Masar.API.Controllers
         }
 
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("bulk")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

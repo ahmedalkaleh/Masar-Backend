@@ -4,5 +4,5 @@ using MediatR;
 
 namespace Masar.Application.Features.Bookings.Queries.GetPassengerBookings;
 
-public sealed record GetPassengerBookingsQuery(Guid PassengerId)
+public sealed record GetPassengerBookingsQuery
     : IRequest<Result<List<PassengerBookingSummaryDto>>>;

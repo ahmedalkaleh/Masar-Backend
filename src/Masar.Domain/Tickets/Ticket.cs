@@ -166,26 +166,38 @@ public partial class Ticket : AuditableEntity
     {
         if (IsDelete)
         {
-            return Error.Conflict("Ticket.Deleted", "Ticket is deleted.");
+            return Error.Conflict(
+                "Ticket.Deleted",
+                "Deleted ticket cannot be used.");
         }
 
         if (Status == TicketStatus.Cancelled)
         {
-            return Error.Conflict("Ticket.Cancelled", "Cancelled ticket cannot be used.");
+            return Error.Conflict(
+                "Ticket.Cancelled",
+                "Cancelled ticket cannot be used.");
         }
 
-        if (IsUsed)
+        if (IsUsed || Status == TicketStatus.Used)
         {
-            return Error.Conflict("Ticket.AlreadyUsed", "Ticket has already been used for boarding.");
+            return Error.Conflict(
+                "Ticket.AlreadyUsed",
+                "Ticket has already been used for boarding.");
+        }
+
+        if (Status != TicketStatus.Confirmed)
+        {
+            return Error.Conflict(
+                "Ticket.NotConfirmed",
+                "Only confirmed tickets can be used for boarding.");
         }
 
         IsUsed = true;
         BoardedAt = boardedAtUtc;
-        Status = TicketStatus.Used; // أو ابقِها Confirmed إذا كنت تفصل الحالة عن IsUsed
+        Status = TicketStatus.Used;
 
         return Result.Updated;
     }
-
     public Result<Updated> Arrive()
     {
         Status = TicketStatus.Arrived;
@@ -195,6 +207,36 @@ public partial class Ticket : AuditableEntity
 
     public Result<Updated> Cancel()
     {
+        if (IsDelete)
+        {
+            return Error.Conflict(
+                "Ticket.Deleted",
+                "Deleted ticket cannot be cancelled.");
+        }
+
+        if (IsUsed ||
+            Status == TicketStatus.Used ||
+            Status == TicketStatus.Arrived)
+        {
+            return Error.Conflict(
+                "Ticket.AlreadyUsed",
+                "Used or arrived ticket cannot be cancelled.");
+        }
+
+        if (Status == TicketStatus.Cancelled)
+        {
+            return Error.Conflict(
+                "Ticket.AlreadyCancelled",
+                "Ticket is already cancelled.");
+        }
+
+        if (Status == TicketStatus.Expired)
+        {
+            return Error.Conflict(
+                "Ticket.Expired",
+                "Expired ticket cannot be cancelled.");
+        }
+
         Status = TicketStatus.Cancelled;
 
         return Result.Updated;

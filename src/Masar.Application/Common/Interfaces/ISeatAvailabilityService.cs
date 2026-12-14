@@ -15,6 +15,7 @@ namespace Masar.Application.Common.Interfaces
 
         Task<IReadOnlyList<AvailableSeatDto>> GetAvailableSeatsAsync(
             Guid tripId,
+            Guid carriageId,
             Guid boardingStationId,
             Guid alightingStationId,
             CancellationToken cancellationToken);

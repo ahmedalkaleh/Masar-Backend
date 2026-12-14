@@ -32,6 +32,8 @@ public sealed record BookingTicketItemDto
     public int StartStopOrder { get; init; }
     public int EndStopOrder { get; init; }
     public decimal Price { get; init; }
+    public string? QrcodeHash { get; init; }
+
     public TicketStatus Status { get; init; }
     public bool IsUsed { get; init; }
 }

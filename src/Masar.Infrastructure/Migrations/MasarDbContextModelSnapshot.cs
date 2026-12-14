@@ -698,9 +698,6 @@ namespace Masar.Infrastructure.Migrations
                         .HasColumnType("decimal(5, 2)")
                         .HasColumnName("CurrentSpeedKMH");
 
-                    b.Property<int>("DelayMinutes")
-                        .HasColumnType("int");
-
                     b.Property<bool>("IsDelete")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("bit")

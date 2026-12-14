@@ -35,10 +35,14 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         if (trip is null)
             return TrainLiveLocationErrors.TripNotFound;
 
-        // 2. Reject completed or cancelled trips.
-        if (trip.Status == TripStatus.Completed ||
-            trip.Status == TripStatus.Cancelled)
+        // 2. Allow live location updates only for trips that have started.
+        if (trip.Status != TripStatus.OnTheWay)
         {
+            _logger.LogWarning(
+                "Live location update rejected: Trip {TripId} is not started. Current status: {Status}.",
+                trip.Id,
+                trip.Status);
+
             return TrainLiveLocationErrors.TripNotActive;
         }
 
@@ -156,11 +160,6 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         if (locationResult.IsError)
             return locationResult.Errors;
 
-        // 6. Update trip status on first location update.
-        if (trip.Status == TripStatus.Scheduled)
-        {
-            trip.Status = TripStatus.OnTheWay;
-        }
 
         // 7. Add new location record.
         await _context.TrainLiveLocations.AddAsync(

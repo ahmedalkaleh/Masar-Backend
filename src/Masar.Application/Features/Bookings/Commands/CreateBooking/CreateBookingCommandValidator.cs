@@ -10,7 +10,6 @@ namespace Masar.Application.Features.Bookings.Commands.CreateBooking
     {
         public CreateBookingCommandValidator() 
         {
-            RuleFor(x => x.UserId).NotEmpty().WithMessage("UserId is required.");
             RuleFor(x => x.TripId).NotEmpty().WithMessage("TripId is required.");
             RuleFor(x => x.BoardingStationId).NotEmpty().WithMessage("BoardingStationId is required.");
             RuleFor(x => x.AlightingStationId).NotEmpty().WithMessage("AlightingStationId is required.");

@@ -25,4 +25,7 @@ public sealed record TripSearchResultDto
     public Guid TripDestinationStationId { get; init; }
     public DateTime TripDepartureTime { get; init; }
     public DateTime TripEstimatedArrivalTime { get; init; }
+
+    // سعر التذكرة للوجهة المحددة
+    public decimal PricePerTicket { get; init; }
 }

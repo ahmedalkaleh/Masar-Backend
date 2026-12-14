@@ -7,32 +7,55 @@ using Masar.Domain.RouteTemplateStops;
 using Masar.Domain.Tickets;
 using Masar.Domain.Trips;
 using MediatR;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Security.Claims;
 
 namespace Masar.Application.Features.Bookings.Commands.CreateBooking;
 
 public class CreateBookingCommandHandler(
     IAppDbContext context,
     ISeatAvailabilityService seatAvailabilityService,
-    ILogger<CreateBookingCommandHandler> logger)
+    ILogger<CreateBookingCommandHandler> logger,
+    IHttpContextAccessor httpContextAccessor)
+
     : IRequestHandler<CreateBookingCommand, Result<BookingDto>>
 {
     private readonly IAppDbContext _context = context;
     private readonly ISeatAvailabilityService _seatAvailabilityService = seatAvailabilityService;
     private readonly ILogger<CreateBookingCommandHandler> _logger = logger;
+    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
 
     public async Task<Result<BookingDto>> Handle(
         CreateBookingCommand command,
         CancellationToken cancellationToken)
     {
+
+        // 1. Extract the authenticated user's ID from JWT claims.
+        var userIdClaim = _httpContextAccessor.HttpContext?
+            .User
+            .FindFirst(ClaimTypes.NameIdentifier)?
+            .Value;
+
+        if (!Guid.TryParse(userIdClaim, out var userId))
+        {
+            _logger.LogWarning(
+                "Create booking failed because the authenticated user's ID claim is missing or invalid.");
+
+            return Error.Unauthorized(
+                "Invalid_User_Identity",
+                "Unable to identify the authenticated user.");
+        }
+
+
         // 1. Validate user.
         var userExists = await _context.Users
-            .AnyAsync(x => x.Id == command.UserId, cancellationToken);
+            .AnyAsync(x => x.Id == userId, cancellationToken);
 
         if (!userExists)
         {
-            _logger.LogWarning("Booking creation aborted: User {UserId} not found.", command.UserId);
+            _logger.LogWarning("Booking creation aborted: User {UserId} not found.", userId);
             return BookingErrors.UserNotFound;
         }
 
@@ -205,7 +228,7 @@ public class CreateBookingCommandHandler(
         var createBookingResult = Booking.Create(
             Guid.NewGuid(),
             bookingReference,
-            command.UserId,
+            userId,
             command.TripId,
             command.BoardingStationId,
             command.AlightingStationId,

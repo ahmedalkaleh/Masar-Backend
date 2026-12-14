@@ -38,7 +38,6 @@ public sealed class GetLatestTrainLiveLocationQueryHandler(
                 x.CurrentLatitude,
                 x.CurrentLongitude,
                 x.CurrentSpeedKmh,
-                x.DelayMinutes,
                 x.LastUpdatedUtcdatetime2))
             .FirstOrDefaultAsync(cancellationToken);
 

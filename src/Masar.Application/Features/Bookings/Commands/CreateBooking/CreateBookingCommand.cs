@@ -11,11 +11,6 @@ namespace Masar.Application.Features.Bookings.Commands.CreateBooking
     public sealed record CreateBookingCommand : IRequest<Result<BookingDto>>
     {
         /// <summary>
-        /// The user making the booking.
-        /// </summary>
-        public Guid UserId { get; init; }
-
-        /// <summary>
         /// The trip for which the booking is made.
         /// </summary>
         public Guid TripId { get; init; }
