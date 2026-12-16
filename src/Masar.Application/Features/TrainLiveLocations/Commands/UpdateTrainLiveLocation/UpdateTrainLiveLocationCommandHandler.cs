@@ -154,7 +154,6 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
             request.Latitude,
             request.Longitude,
             request.SpeedKmh,
-            request.DelayMinutes,
             lastUpdatedUtc);
 
         if (locationResult.IsError)
@@ -177,7 +176,6 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
             request.Latitude,
             request.Longitude,
             request.SpeedKmh,
-            request.DelayMinutes,
             lastUpdatedUtc);
 
         // 10. Broadcast to clients watching this trip.

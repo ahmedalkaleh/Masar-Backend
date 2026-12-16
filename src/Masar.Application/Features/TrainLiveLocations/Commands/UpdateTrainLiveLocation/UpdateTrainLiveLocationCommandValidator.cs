@@ -19,8 +19,5 @@ public sealed class UpdateTrainLiveLocationCommandValidator
 
         RuleFor(x => x.SpeedKmh)
             .InclusiveBetween(0m, 999m);
-
-        RuleFor(x => x.DelayMinutes)
-            .GreaterThanOrEqualTo(0);
     }
 }

@@ -9,6 +9,5 @@ public sealed record UpdateTrainLiveLocationCommand(
     Guid? CurrentSegmentId,
     decimal Latitude,
     decimal Longitude,
-    decimal SpeedKmh,
-    int DelayMinutes
+    decimal SpeedKmh
 ) : IRequest<Result<Updated>>;

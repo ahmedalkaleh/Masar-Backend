@@ -37,7 +37,6 @@ public class TrainLiveLocation : AuditableEntity
         decimal latitude,
         decimal longitude,
         decimal speedKmh,
-        int delayMinutes,
         DateTime lastUpdatedUtc)
         : base(id)
     {
@@ -59,7 +58,6 @@ public class TrainLiveLocation : AuditableEntity
         decimal latitude,
         decimal longitude,
         decimal speedKmh,
-        int delayMinutes,
         DateTime lastUpdatedUtc)
     {
         if (id == Guid.Empty)
@@ -77,9 +75,6 @@ public class TrainLiveLocation : AuditableEntity
         if (speedKmh < 0 || speedKmh > 999)
             return TrainLiveLocationErrors.InvalidSpeed;
 
-        if (delayMinutes < 0)
-            return TrainLiveLocationErrors.InvalidDelay;
-
         if (lastUpdatedUtc == default)
             return TrainLiveLocationErrors.InvalidUpdateTime;
 
@@ -91,7 +86,6 @@ public class TrainLiveLocation : AuditableEntity
             latitude,
             longitude,
             speedKmh,
-            delayMinutes,
             DateTime.SpecifyKind(lastUpdatedUtc, DateTimeKind.Utc));
     }
 }
