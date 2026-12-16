@@ -66,12 +66,12 @@ namespace Masar.Domain.RouteSegments
         public static Error SameDepartureAndArrivalStation =>
             Error.Validation(
                 "RouteSegment.SameDepartureAndArrivalStation",
-                "The origin station (FirstStationId) and destination station (SecondStationId) must be different");
+                "The origin station (FirstStation) and destination station (SecondStation) must be different");
 
         public static Error RouteSegmentAlreadyExists =>
             Error.Conflict(
                 "RouteSegment.AlreadyExists",
-                "A RouteSegment with the specified origin station (FromStationId) and destination station (ToStationId) already exists.");
+                "A RouteSegment with the specified origin station (FirstStation) and destination station (SecondStation) already exists.");
 
     }
 }
