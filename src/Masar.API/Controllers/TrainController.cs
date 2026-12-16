@@ -75,7 +75,8 @@ namespace Masar.API.Controllers
                 Code = request.Code,
                 Name = request.Name,
                 TrainType = request.TrainType,
-                MaxSpeedKmh = request.MaxSpeedKmh
+                MaxSpeedKmh = request.MaxSpeedKmh,
+                CurrentStationId = request.CurrentStationId
             };
 
             var result = await sender.Send(command, cancellationToken);
