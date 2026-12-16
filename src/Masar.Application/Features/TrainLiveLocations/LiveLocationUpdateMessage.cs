@@ -7,6 +7,5 @@ public sealed record LiveLocationUpdateMessage(
     decimal Latitude,
     decimal Longitude,
     decimal SpeedKmh,
-    int DelayMinutes,
     DateTime LastUpdatedUtc
 );

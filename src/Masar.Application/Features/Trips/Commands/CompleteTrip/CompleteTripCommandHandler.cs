@@ -30,6 +30,7 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
             }
 
             var trip = await _context.Trips
+                .Include(x => x.Train)
                 .FirstOrDefaultAsync(
                     t => t.Id == command.TripId && !t.IsDelete,
                     ct);
@@ -128,6 +129,14 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
                     return tripCompletedResult.Errors;
                 }
 
+                var result = trip.Train.ChangeCurrentStation(trip.DestinationStationId);
+
+                if (result.IsError)
+                {
+                    await transaction.RollbackAsync(ct);
+                    return result.Errors;
+                }
+
                 // Update all tickets directly in the database.
                 await _context.Tickets
                     .Where(t =>
@@ -138,6 +147,7 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
                             t => t.Status,
                             TicketStatus.Arrived),
                         ct);
+
 
                 // Save tracked changes.
                 await _context.SaveChangesAsync(ct);

@@ -87,7 +87,7 @@ public partial class Train : AuditableEntity
     }
 
 
-    public Result<Updated> Update(string code,string name,string trainType,int maxSpeedKmh)
+    public Result<Updated> Update(string code,string name,string trainType,int maxSpeedKmh, Guid currentStationId)
     {
         if (string.IsNullOrWhiteSpace(code))
         {
@@ -113,6 +113,7 @@ public partial class Train : AuditableEntity
         Name = name;
         TrainType = trainType;
         MaxSpeedKmh = maxSpeedKmh;
+        CurrentStationId = currentStationId;
         return Result.Updated;
     }
 
@@ -137,5 +138,12 @@ public partial class Train : AuditableEntity
         return Result.Deleted;
     }
 
+
+    public Result<Updated> ChangeCurrentStation(Guid currentStationId)
+    {
+        CurrentStationId = currentStationId;
+
+        return Result.Updated;
+    }
 
 }

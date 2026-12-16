@@ -44,8 +44,19 @@ public class CancelTripCommandHandler(
             return Error.Conflict("Trip.CompletedCannotBeCancelled", "Completed trips cannot be cancelled.");
         }
 
-        // مسموح فقط إذا كانت Scheduled أو OnTheWay
-        if (trip.Status != TripStatus.Scheduled && trip.Status != TripStatus.OnTheWay)
+        if (trip.Status == TripStatus.OnTheWay)
+        {
+            _logger.LogWarning(
+                "Cancel trip aborted: Trip '{TripId}' is already on the way and cannot be cancelled.",
+                command.TripId);
+
+            return Error.Conflict(
+                "Trip.AlreadyStartedCannotBeCancelled",
+                "A trip that has already started cannot be cancelled.");
+        }
+        
+        // مسموح فقط إذا كانت Scheduled
+        if (trip.Status != TripStatus.Scheduled)
         {
             return Error.Conflict("Trip.InvalidStatusForCancellation", "Trip status does not allow cancellation.");
         }

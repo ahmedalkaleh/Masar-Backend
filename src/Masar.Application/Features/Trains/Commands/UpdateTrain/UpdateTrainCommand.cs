@@ -36,5 +36,11 @@ namespace Masar.Application.Features.Trains.Commands.UpdateTrain
         /// Must be between 1 and 500.
         /// </summary>
         public int MaxSpeedKmh { get; init; }
+
+        /// <summary>
+        /// The current station where the train is located.
+        /// </summary>
+        public Guid CurrentStationId { get; init; }
+
     }
 }
