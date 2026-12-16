@@ -32,12 +32,19 @@ namespace Masar.Application.Features.Trains.Commands.UpdateTrain
                 return TrainErrors.CodeAlreadyExists;
             }
 
-            var updatedTrainResult = Train.Update(
+            if (!await _context.Stations.AnyAsync(x => x.Id == request.CurrentStationId, cancellationToken))
+            {
+                _logger.LogWarning("Train update aborted. Train with Current Station Id {CurrentStationId} not found.", request.CurrentStationId);
+                return TrainErrors.CurrentStationNotFound;
+            }
 
+
+            var updatedTrainResult = Train.Update(
                 code,
                 request.Name,
                 request.TrainType,
-                request.MaxSpeedKmh);
+                request.MaxSpeedKmh,
+                request.CurrentStationId);
 
             if (updatedTrainResult.IsError)
             {
