@@ -237,6 +237,22 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod()
               .AllowCredentials();
     });
+
+    options.AddPolicy("AllowPassengerFlutterWebDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:53232")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
+
+    options.AddPolicy("AllowStaffFlutterWebDev", policy =>
+    {
+        policy.WithOrigins("http://localhost:53235")
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .AllowCredentials();
+    });
 });
 
 
@@ -289,6 +305,8 @@ app.UseHttpsRedirection();
 // ============================================================
 
 app.UseCors("AllowFrontend");
+app.UseCors("AllowPassengerFlutterWebDev");
+app.UseCors("AllowStaffFlutterWebDev");
 
 
 // ============================================================
