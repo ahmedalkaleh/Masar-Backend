@@ -33,7 +33,7 @@ public class TicketsController(ISender sender) : ApiController
     }
 
 
-    [Authorize(Roles = "Passenger")]
+    [Authorize(Roles = "Admin,Passenger")]
     [HttpPut("{ticketId:guid}/cancel")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]

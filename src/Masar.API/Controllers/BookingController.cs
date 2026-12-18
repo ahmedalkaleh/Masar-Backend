@@ -12,10 +12,10 @@ namespace Masar.API.Controllers
 {
     [Route("api/Bookings")]
     [ApiController]
-    [Authorize(Roles = "Passenger,Admin")]
     public class BookingController(ISender sender) : ApiController
     {
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(BookingDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
@@ -31,6 +31,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+        [Authorize(Roles = "Passenger")]
         [HttpGet("Bookings/my")]
         [ProducesResponseType(typeof(List<PassengerBookingSummaryDto>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -45,6 +46,7 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
+        [Authorize(Roles = "Admin,Passenger")]
         [HttpGet("{bookingId:guid}")]
         [ProducesResponseType(typeof(BookingDetailsDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -60,7 +62,7 @@ namespace Masar.API.Controllers
         }
 
 
-        [Authorize(Roles = "Passenger")]
+        [Authorize(Roles = "Admin,Passenger")]
         [HttpPut("{bookingId:guid}/cancel")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
