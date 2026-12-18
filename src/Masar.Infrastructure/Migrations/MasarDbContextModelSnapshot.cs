@@ -636,7 +636,6 @@ namespace Masar.Infrastructure.Migrations
                         .HasColumnType("decimal(18, 2)");
 
                     b.Property<string>("QrcodeHash")
-                        .IsRequired()
                         .HasMaxLength(512)
                         .IsUnicode(false)
                         .HasColumnType("varchar(512)")
