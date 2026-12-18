@@ -2,6 +2,7 @@
 using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Tickets;
+using Masar.Domain.Trips;
 using MediatR;
 using Microsoft.Extensions.Configuration;
 using System;
