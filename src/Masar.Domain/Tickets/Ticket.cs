@@ -18,7 +18,7 @@ public partial class Ticket : AuditableEntity
 
     public decimal Price { get; private set; }
 
-    public string QrcodeHash { get; private set; } = null!;
+    public string? QrcodeHash { get; private set; }
 
     public TicketStatus Status { get; private set; }
 

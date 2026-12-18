@@ -42,7 +42,14 @@ public sealed class AssignStaffToTripCommandHandler(
 
         var staffUser = await _context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Id == request.StaffUserId && !u.IsDelete, ct);
+            .Include(x => x.StaffAssignments.Where(a =>
+                a.IsActive &&
+                (a.Trip.Status == TripStatus.Scheduled ||
+                 a.Trip.Status == TripStatus.OnTheWay)))
+                .ThenInclude(a => a.Trip)
+            .FirstOrDefaultAsync(
+                u => u.Id == request.StaffUserId && !u.IsDelete,
+                ct);
 
         if (staffUser is null)
         {
@@ -74,6 +81,25 @@ public sealed class AssignStaffToTripCommandHandler(
             return Error.Conflict(
                 "Trip_StaffAlreadyAssigned",
                 "The staff member is already assigned to this trip.");
+        }
+
+
+        // Check for overlapping trips assigned to the same staff member.
+        var hasOverlappingTrip = staffUser.StaffAssignments.Any(x =>
+            x.TripId != request.TripId &&
+            x.Trip.DepartureTime < trip.EstimatedArrivalTime &&
+            x.Trip.EstimatedArrivalTime > trip.DepartureTime);
+
+        if (hasOverlappingTrip)
+        {
+            _logger.LogWarning(
+                "Assign staff aborted: Staff '{StaffUserId}' has another trip overlapping with Trip '{TripId}'.",
+                request.StaffUserId,
+                request.TripId);
+
+            return Error.Conflict(
+                "Trip.StaffScheduleConflict",
+                "The staff member is already assigned to another trip during this time period.");
         }
 
 
