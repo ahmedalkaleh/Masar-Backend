@@ -14,10 +14,10 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/stations")]
-    [Authorize(Roles = "Admin")]
     public class StationsController(ISender sender) : ApiController
     {
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(StationDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -33,6 +33,7 @@ namespace Masar.API.Controllers
         }
 
         [HttpPut("{id:guid}")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(StationDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
@@ -60,6 +61,7 @@ namespace Masar.API.Controllers
 
 
         [HttpDelete("{id:guid}")]
+        [Authorize(Roles = "Admin")]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]
         [EndpointSummary("Deletes an existing Station.")]
