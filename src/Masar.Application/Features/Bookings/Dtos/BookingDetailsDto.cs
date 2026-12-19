@@ -8,6 +8,7 @@ public sealed record BookingDetailsDto
     public Guid BookingId { get; init; }
     public string BookingReference { get; init; } = string.Empty;
     public Guid UserId { get; init; }
+    public string Username { get; init; } = string.Empty;
     public Guid TripId { get; init; }
     public Guid BoardingStationId { get; init; }
     public string BoardingStationNameAr { get; init; } = string.Empty;

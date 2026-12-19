@@ -13,9 +13,9 @@ namespace Masar.API.Controllers
 {
     [Route("api/routeSegments")]
     [ApiController]
-    [Authorize(Roles = "Admin")]
     public class RouteSegmentsController(ISender sender) : ApiController
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -31,6 +31,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -58,6 +59,8 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
+
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(typeof(RouteSegmentDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
