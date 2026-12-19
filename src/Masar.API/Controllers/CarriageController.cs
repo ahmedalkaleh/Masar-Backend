@@ -12,9 +12,9 @@ using Microsoft.AspNetCore.Mvc;
 namespace Masar.API.Controllers
 {
     [Route("api/Carriages")]
-    [Authorize(Roles = "Admin")]
     public class CarriageController(ISender sender) : ApiController
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         [ProducesResponseType(typeof(CarriageDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -32,6 +32,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("with-seats")]
         [ProducesResponseType(typeof(CarriageDto), StatusCodes.Status201Created)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -51,6 +52,7 @@ namespace Masar.API.Controllers
             return result.Match(response => StatusCode(StatusCodes.Status201Created, response), Problem);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id:guid}")]
         [ProducesResponseType(typeof(CarriageDto), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
@@ -96,7 +98,7 @@ namespace Masar.API.Controllers
             return result.Match(response => Ok(response), Problem);
         }
 
-
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id:guid}")]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status500InternalServerError)]

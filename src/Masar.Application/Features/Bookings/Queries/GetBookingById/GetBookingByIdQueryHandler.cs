@@ -47,6 +47,7 @@ public class GetBookingByIdQueryHandler(
                 BookingId = b.Id,
                 BookingReference = b.BookingReference,
                 UserId = b.UserId,
+                Username = b.User.Username,
                 TripId = b.TripId,
                 BoardingStationId = b.BoardingStationId,
                 BoardingStationNameAr = b.BoardingStation.NameAr,
