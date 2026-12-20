@@ -126,7 +126,7 @@ public partial class Booking : AuditableEntity
             return BookingErrors.TotalPriceExceedsLimit;
         }
 
-        if (expiresAt <= DateTime.UtcNow)
+        if (expiresAt <= DateTime.Now)   
         {
             return BookingErrors.ExpiresAtInPast;
         }
@@ -190,7 +190,7 @@ public partial class Booking : AuditableEntity
             return BookingErrors.TotalPriceExceedsLimit;
         }
 
-        if (expiresAt <= DateTime.UtcNow)
+        if (expiresAt <= DateTime.Now)
         {
             return BookingErrors.ExpiresAtInPast;
         }

@@ -93,7 +93,7 @@ public class PayBookingCommandHandler(
                 "Booking has no pending tickets to pay for.");
         }
 
-        var result = booking.MarkAsPaid(DateTime.UtcNow);
+        var result = booking.MarkAsPaid(DateTime.Now);
 
         if (result.IsError)
         {

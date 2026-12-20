@@ -47,7 +47,7 @@ public class RefreshTokenQueryHandler(IIdentityService identityService, IAppDbCo
 
         var refreshToken = await _context.RefreshTokens.FirstOrDefaultAsync(r => r.Token == request.RefreshToken && r.UserId == userId, ct);
 
-        if (refreshToken is null || refreshToken.ExpiresOnUtc < DateTime.UtcNow)
+        if (refreshToken is null || refreshToken.ExpiresOnUtc < DateTime.Now)
         {
             _logger.LogWarning("Token refresh failed. Refresh token is invalid or expired for user ID {UserId}.", userId);
             return ApplicationErrors.RefreshTokenExpired;

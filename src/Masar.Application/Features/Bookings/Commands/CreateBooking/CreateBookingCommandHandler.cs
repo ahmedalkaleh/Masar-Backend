@@ -144,7 +144,7 @@ public class CreateBookingCommandHandler(
             ? trip.DepartureTime
             : sortedStops[startStop - 1].ScheduledDeparture;
 
-        if (DateTime.UtcNow >= boardingDepartureTime)
+        if (DateTime.Now >= boardingDepartureTime)
         {
             return BookingErrors.TripHasDeparted;
         }
@@ -223,7 +223,7 @@ public class CreateBookingCommandHandler(
         // 10. Create booking with 15-minute expiration window.
         var bookingReference = $"PNR-{Guid.NewGuid().ToString("N")[..8].ToUpperInvariant()}";
         var totalPrice = tickets.Sum(x => x.Price);
-        var expiresAt = DateTime.UtcNow.AddMinutes(15);
+        var expiresAt = DateTime.Now.AddMinutes(15);
 
         var createBookingResult = Booking.Create(
             Guid.NewGuid(),

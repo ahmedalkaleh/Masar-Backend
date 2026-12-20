@@ -86,6 +86,6 @@ public class TrainLiveLocation : AuditableEntity
             latitude,
             longitude,
             speedKmh,
-            DateTime.SpecifyKind(lastUpdatedUtc, DateTimeKind.Utc));
+            lastUpdatedUtc);
     }
 }

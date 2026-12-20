@@ -20,6 +20,13 @@ namespace Masar.Application.Features.Persons.Commands.CreatePerson
         public async Task<Result<PersonDto>> Handle(CreatePersonCommand command, CancellationToken cancellationToken)
         {
         
+            if(await _context.Persons.AnyAsync(x => x.Email.Trim() == command.Email.Trim(), cancellationToken))
+            {
+                _logger.LogWarning("Person creation aborted. A person with this email already exists..");
+                return PersonErrors.EmailAlreadyExists;
+            }
+
+
             var createPersonResult =Masar.Domain.Persons.Person.Create(Guid.NewGuid(), command.FullName.Trim(), command.Email.Trim().ToLower(), command.PhoneNumber.Trim());
             if (createPersonResult.IsError)
             {

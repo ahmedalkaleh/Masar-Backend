@@ -32,7 +32,7 @@ public class RescheduleTripCommandHandler(
                 "Trip ID is required.");
         }
 
-        if (command.NewDepartureTime < DateTime.UtcNow)
+        if (command.NewDepartureTime < DateTime.Now)
         {
             _logger.LogWarning(
                 "Reschedule trip aborted: New departure time '{NewDepartureTime}' is in the past.",

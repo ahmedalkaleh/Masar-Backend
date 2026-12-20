@@ -93,7 +93,7 @@ public sealed class SeatAvailabilityService(
         int start,
         int end)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         return _context.Tickets
             .Where(ticket =>
@@ -171,7 +171,7 @@ public sealed class SeatAvailabilityService(
         if (bounds is null)
             return Array.Empty<AvailableSeatDto>();
 
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         var seats = await _context.Seats
             .AsNoTracking()
@@ -184,7 +184,8 @@ public sealed class SeatAvailabilityService(
                 !_context.Tickets.Any(ticket =>
                     !ticket.IsDelete &&
                     !ticket.Booking.IsDelete &&
-                    ticket.SeatId == seat.Id &&
+                    ticket.SeatId == seat.Id && 
+                    ticket.Booking.TripId == tripId &&
                     ticket.StartStopOrder < bounds.End &&
                     bounds.Start < ticket.EndStopOrder &&
                     (

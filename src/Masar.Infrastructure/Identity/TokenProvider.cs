@@ -74,7 +74,7 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
         var audience = jwtSettings["Audience"]
             ?? throw new InvalidOperationException("Jwt:Audience is not configured.");
 
-        var expires = DateTime.UtcNow.AddMinutes(10);
+        var expires = DateTime.Now.AddMinutes(10);
 
         var claims = new List<Claim>
         {
@@ -110,7 +110,7 @@ public class TokenProvider(IConfiguration configuration, IAppDbContext context) 
             Guid.NewGuid(),
             GenerateRefreshToken(),
             user.UserId,
-            DateTime.UtcNow.AddDays(7));
+            DateTime.Now.AddDays(7));
 
         if (refreshTokenResult.IsError)
         {

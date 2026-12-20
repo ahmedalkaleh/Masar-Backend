@@ -38,7 +38,7 @@ public sealed class RefreshToken :AuditableEntity
             return RefreshTokenErrors.UserIdRequired;
         }
 
-        if (expiresOnUtc <= DateTimeOffset.UtcNow)
+        if (expiresOnUtc <= DateTimeOffset.Now)
         {
             return RefreshTokenErrors.ExpiryInvalid;
         }

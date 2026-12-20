@@ -103,7 +103,7 @@ public sealed class AssignStaffToTripCommandHandler(
         }
 
 
-        var assignResult = trip.AssignStaff(request.StaffUserId, DateTime.UtcNow);
+        var assignResult = trip.AssignStaff(request.StaffUserId, DateTime.Now);
         if (assignResult.IsError)
             return assignResult.Errors;
 
