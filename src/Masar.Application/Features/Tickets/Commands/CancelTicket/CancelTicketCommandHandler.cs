@@ -109,7 +109,7 @@ namespace Masar.Application.Features.Tickets.Commands.CancelTicket
             }
 
             // Cancellation is not allowed after boarding departure.
-            if (DateTime.UtcNow >= boardingDepartureTime)
+            if (DateTime.Now >= boardingDepartureTime)
             {
                 return Error.Conflict(
                     "Ticket.CancellationDeadlinePassed",

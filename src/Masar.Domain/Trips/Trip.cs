@@ -137,7 +137,7 @@ public partial class Trip : AuditableEntity
             return TripErrors.SameOriginAndDestination;
         }
 
-        if (departureTime < DateTime.UtcNow)
+        if (departureTime < DateTime.Now)
         {
             return TripErrors.DepartureTimeInPast;
         }
@@ -174,7 +174,7 @@ public partial class Trip : AuditableEntity
             return TripErrors.SameOriginAndDestination;
         }
 
-        if (departureTime < DateTime.UtcNow)
+        if (departureTime < DateTime.Now)
         {
             return TripErrors.DepartureTimeInPast;
         }
@@ -194,7 +194,7 @@ public partial class Trip : AuditableEntity
             return TripErrors.ActualArrivalBeforeDeparture;
         }
 
-        if(actualArrivalTime > DateTime.UtcNow)
+        if(actualArrivalTime > DateTime.Now)
         {
             return TripErrors.ActualArrivalTimeInFuture;
         }
@@ -227,7 +227,7 @@ public partial class Trip : AuditableEntity
             return Error.Conflict("Trip.CannotReschedule", "Completed, cancelled, or deleted trips cannot be rescheduled.");
         }
 
-        DateTime currentTime = DateTime.UtcNow;
+        DateTime currentTime = DateTime.Now;
 
         DateTime departureTime = new(
             newDepartureTime.Year,
@@ -280,7 +280,7 @@ public partial class Trip : AuditableEntity
     public Result<Updated> Complete()
     {
         Status = TripStatus.Completed;
-        ActualArrivalTime = DateTime.UtcNow;
+        ActualArrivalTime = DateTime.Now;
 
         return Result.Updated;
     }

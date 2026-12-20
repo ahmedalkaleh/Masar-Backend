@@ -100,7 +100,7 @@ public class VerifyTicketBoardingCommandHandler(
             return Error.Conflict("Ticket.QrCode.Mismatch", "QR code does not match ticket record.");
         }
 
-        var nowUtc = DateTime.UtcNow;
+        var nowUtc = DateTime.Now;
         var boardResult = ticket.MarkAsBoarded(nowUtc);
         if (boardResult.IsError)
         {

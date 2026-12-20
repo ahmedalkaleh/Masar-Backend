@@ -3,8 +3,10 @@ using Masar.Application.Features.Users.Dtos;
 using Masar.Application.Features.Users.Mappers;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Identity;
+using Masar.Domain.Persons;
 using Masar.Domain.Users;
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Masar.Application.Features.Users.Commands.RegisterPassenger
@@ -27,6 +29,13 @@ namespace Masar.Application.Features.Users.Commands.RegisterPassenger
 
                 try
                 {
+
+                    if (await _context.Persons.AnyAsync(x => x.Email.Trim() == command.Person.Email.Trim(), cancellationToken))
+                    {
+                        _logger.LogWarning("Register passenger aborted. A person with this email already exists..");
+                        return PersonErrors.EmailAlreadyExists;
+                    }
+
                     var createPersonResult = Masar.Domain.Persons.Person.Create(Guid.NewGuid(), command.Person.FullName.Trim(), command.Person.Email.Trim().ToLower(), command.Person.PhoneNumber.Trim());
                     if (createPersonResult.IsError)
                     {

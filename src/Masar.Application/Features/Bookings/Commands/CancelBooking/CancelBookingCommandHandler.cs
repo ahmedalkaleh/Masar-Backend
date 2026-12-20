@@ -119,7 +119,7 @@ namespace Masar.Application.Features.Bookings.Commands.CancelBooking
                 boardingDepartureTime = boardingStop.ScheduledDeparture;
             }
 
-            if (DateTime.UtcNow >= boardingDepartureTime)
+            if (DateTime.Now >= boardingDepartureTime)
             {
                 return Error.Conflict(
                     "Booking.CancellationDeadlinePassed",

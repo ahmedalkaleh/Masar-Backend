@@ -144,7 +144,7 @@ public sealed class UpdateTrainLiveLocationCommandHandler(
         }
 
         // 5. Create new location record.
-        var lastUpdatedUtc = DateTime.UtcNow;
+        var lastUpdatedUtc = DateTime.Now;
 
         var locationResult = TrainLiveLocation.Create(
             Guid.NewGuid(),

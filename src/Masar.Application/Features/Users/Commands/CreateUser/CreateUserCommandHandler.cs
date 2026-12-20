@@ -1,14 +1,15 @@
-﻿using System;
-using System.Threading;
-using System.Threading.Tasks;
-using Masar.Application.Common.Interfaces;
+﻿using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Users.Dtos;
 using Masar.Application.Features.Users.Mappers;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Persons;
 using Masar.Domain.Users;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Masar.Application.Features.Users.Commands.CreateUser
 {
@@ -46,6 +47,13 @@ namespace Masar.Application.Features.Users.Commands.CreateUser
 
                 try
                 {
+
+                    if (await _context.Persons.AnyAsync(x => x.Email.Trim() == command.Person.Email.Trim(), cancellationToken))
+                    {
+                        _logger.LogWarning("User creation aborted. A person with this email already exists..");
+                        return PersonErrors.EmailAlreadyExists;
+                    }
+
                     var createPersonResult = Masar.Domain.Persons.Person.Create(Guid.NewGuid(), command.Person.FullName.Trim(), command.Person.Email.Trim().ToLower(), command.Person.PhoneNumber.Trim());
                     if (createPersonResult.IsError)
                     {

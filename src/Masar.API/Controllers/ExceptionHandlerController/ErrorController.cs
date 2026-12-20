@@ -72,7 +72,7 @@ namespace MedCore.API.Controllers.ExceptionHandlerController
             };
 
             problemDetails.Extensions["stackTrace"] = exception?.StackTrace;
-            problemDetails.Extensions["timestamp"] = DateTime.UtcNow;
+            problemDetails.Extensions["timestamp"] = DateTime.Now;
 
             return StatusCode(problemDetails.Status!.Value, problemDetails);
         }

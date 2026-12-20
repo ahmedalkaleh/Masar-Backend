@@ -632,12 +632,12 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             switch (entry.State)
             {
                 case EntityState.Added:
-                    entry.Entity.CreatedAt = DateTime.UtcNow;
+                    entry.Entity.CreatedAt = DateTime.Now;
                     // entry.Entity.CreatedBy = _currentUserService.UserId;
                     break;
 
                 case EntityState.Modified:
-                    entry.Entity.LastModifiedAt = DateTime.UtcNow;
+                    entry.Entity.LastModifiedAt = DateTime.Now;
                     // entry.Entity.LastModifiedBy = _currentUserService.UserId;
                     break;
             }

@@ -11,7 +11,7 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
         {
             RuleFor(x => x.TrainId).NotEmpty().WithMessage("TrainId is required.");
             RuleFor(x => x.RoutTemplateId).NotEmpty().WithMessage("RoutTemplateId is required.");
-            RuleFor(x => x.DepartureTime).NotEmpty().WithMessage("DepartureTime is required.").GreaterThan(DateTime.UtcNow).WithMessage("DepartureTime must be in the future.");
+            RuleFor(x => x.DepartureTime).NotEmpty().WithMessage("DepartureTime is required.").GreaterThan(DateTime.Now).WithMessage("DepartureTime must be in the future.");
         }
     }
 }

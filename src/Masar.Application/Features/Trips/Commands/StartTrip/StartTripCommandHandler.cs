@@ -100,7 +100,7 @@ namespace Masar.Application.Features.Trips.Commands.OnTheWayTrip
             }
 
 
-            DateTime currentTime = DateTime.UtcNow;
+            DateTime currentTime = DateTime.Now;
 
             DateTime departureTime = new(
                 trip.DepartureTime.Year,

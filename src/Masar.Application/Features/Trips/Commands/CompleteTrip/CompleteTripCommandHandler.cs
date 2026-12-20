@@ -89,7 +89,7 @@ namespace Masar.Application.Features.Trips.Commands.CompleteTrip
                     "Only trips that are currently on the way can be completed.");
             }
 
-            DateTime currentTime = DateTime.UtcNow;
+            DateTime currentTime = DateTime.Now;
 
             if (trip.DepartureTime > currentTime)
             {

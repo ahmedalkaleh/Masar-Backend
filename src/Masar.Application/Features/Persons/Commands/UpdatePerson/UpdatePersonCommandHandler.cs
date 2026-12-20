@@ -16,6 +16,13 @@ namespace Masar.Application.Features.Persons.Commands.UpdatePerson
         private readonly ILogger<UpdatePersonCommandHandler> _logger= logger;
         public async Task<Result<Updated>> Handle(UpdatePersonCommand request, CancellationToken cancellationToken)
         {
+
+            if (await _context.Persons.AnyAsync(x => x.Email.Trim() == request.Email.Trim() && x.Id != request.PersonID, cancellationToken))
+            {
+                _logger.LogWarning("Person update aborted. A person with this email already exists..");
+                return PersonErrors.EmailAlreadyExists;
+            }
+
             var person = await _context.Persons.FirstOrDefaultAsync(p => p.Id == request.PersonID, cancellationToken);
             if (person is null)
             {
