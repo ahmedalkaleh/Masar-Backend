@@ -70,6 +70,7 @@ public class GetBookingByIdQueryHandler(
                         TicketId = t.Id,
                         SeatId = t.SeatId,
                         Fullname = t.Fullname,
+                        SeatNumber = t.Seat.SeatNumber,
                         StartStopOrder = t.StartStopOrder,
                         EndStopOrder = t.EndStopOrder,
                         Price = t.Price,
