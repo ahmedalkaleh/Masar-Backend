@@ -33,12 +33,6 @@ namespace Masar.Application.Features.RouteSegments.Commands.CreateRouteSegment
         public decimal DistanceKm { get; init; }
 
         /// <summary>
-        /// The estimated passenger travel time in minutes.
-        /// Must be greater than 0.
-        /// </summary>
-        public int EstPassengerTimeMin { get; init; }
-
-        /// <summary>
         /// The name of the corridor containing the route segment.
         /// Maximum length: 100 characters.
         /// </summary>
