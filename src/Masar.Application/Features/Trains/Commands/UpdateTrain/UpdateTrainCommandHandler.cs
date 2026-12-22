@@ -1,5 +1,5 @@
 ﻿using Masar.Application.Common.Interfaces;
-
+using Masar.Domain.Trips;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Trains;
 using MediatR;
@@ -38,6 +38,29 @@ namespace Masar.Application.Features.Trains.Commands.UpdateTrain
                 return TrainErrors.CurrentStationNotFound;
             }
 
+            if (request.CurrentStationId != Train.CurrentStationId)
+            {
+                var activeTrip = await _context.Trips
+                    .Where(x =>
+                    x.TrainId == request.TrainID &&
+                    !x.IsDelete &&
+                    (
+                        (x.Status == TripStatus.OnTheWay || x.Status == TripStatus.Scheduled)
+                    ))
+                    .Select(x => new { x.Id, x.Status })
+                    .FirstOrDefaultAsync(cancellationToken);
+
+                if (activeTrip is not null)
+                {
+                    _logger.LogError(
+                        "Train update aborted. Cannot change CurrentStationId for Train {TrainId} because it is assigned to Trip {TripId} with status {TripStatus}.",
+                        request.TrainID,
+                        activeTrip.Id,
+                        activeTrip.Status);
+
+                    return TrainErrors.CurrentStationCannotBeUpdated;
+                }
+            }
 
             var updatedTrainResult = Train.Update(
                 code,

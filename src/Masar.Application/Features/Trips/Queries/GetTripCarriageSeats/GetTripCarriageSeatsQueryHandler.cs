@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Trips.Dtos;
+using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
 using Masar.Domain.Tickets;
 using MediatR;
@@ -20,12 +21,14 @@ namespace Masar.Application.Features.Trips.Queries.GetTripCarriageSeats
             GetTripCarriageSeatsQuery query,
             CancellationToken ct)
         {
+            var now = DateTime.Now;
+
             var result = await _context.Trips
                 .Where(t => t.Id == query.TripId && !t.IsDelete)
                 .SelectMany(t => t.Train.Carriages
                     .Where(c => c.Id == query.CarriageId && !c.IsDelete)
                     .Select(c =>
-                            c.Seats
+                        c.Seats
                             .Where(s => !s.IsDelete)
                             .OrderBy(s => s.RowNumber)
                             .ThenBy(s => s.ColumnNumber)
@@ -36,15 +39,26 @@ namespace Masar.Application.Features.Trips.Queries.GetTripCarriageSeats
                                 ColumnNumber = s.ColumnNumber,
 
                                 Status = s.Tickets
-                                    .Where(ticket =>
-                                        !ticket.IsDelete &&
-                                        ticket.Booking.TripId == t.Id)
-                                    .Select(ticket => (TicketStatus?)ticket.Status)
-                                    .FirstOrDefault()
+                                        .Where(ticket =>
+                                            !ticket.IsDelete &&
+                                            ticket.Booking.TripId == t.Id &&
+                                            !ticket.Booking.IsDelete)
+                                        .OrderByDescending(ticket =>
+                                            ticket.Booking.PaymentStatus != PaymentStatus.Pending ||
+                                            ticket.Booking.ExpiresAt > now)
+                                        .ThenByDescending(ticket => ticket.Booking.CreatedAt)
+                                        .Select(ticket =>
+                                            ticket.Booking.PaymentStatus == PaymentStatus.Pending &&
+                                            ticket.Booking.ExpiresAt <= now
+                                                ? TicketStatus.Expired
+                                                : ticket.Status)
+                                        .Select(status => (TicketStatus?)status)
+                                        .FirstOrDefault()
                             })
                             .ToList()
                     ))
                 .FirstOrDefaultAsync(ct);
+
 
             if (result is null)
             {

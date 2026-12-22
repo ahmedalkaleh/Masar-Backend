@@ -43,7 +43,7 @@ namespace Masar.API.Controllers
         [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
         [EndpointSummary("Gets all bookings for the current passenger.")]
         [EndpointName("GetPassengerBookings")]
-        public async Task<IActionResult> GetPassengerBookings(Guid passengerId, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetPassengerBookings(CancellationToken cancellationToken)
         {
             var result = await sender.Send(new GetPassengerBookingsQuery(), cancellationToken);
             return result.Match(response => Ok(response), Problem);

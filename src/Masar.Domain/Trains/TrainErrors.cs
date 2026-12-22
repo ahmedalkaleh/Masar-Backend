@@ -32,6 +32,10 @@ namespace Masar.Domain.Trains
             Error.NotFound("Trip.CurrentStationNotFound", "Current station with the specified ID was not found.");
 
 
+        public static Error CurrentStationCannotBeUpdated =>
+            Error.Conflict(
+                "Train.CurrentStationCannotBeUpdated",
+                "Cannot update the current station because the train is assigned to a scheduled or ongoing trip.");
 
     }
 }

@@ -5,9 +5,11 @@ using Masar.Application.Features.RouteTemplates.Commands.DeleteRouteTemplate;
 using Masar.Application.Features.RouteTemplates.Dtos;
 using Masar.Application.Features.RouteTemplates.Queries.GetAll;
 using Masar.Application.Features.RouteTemplates.Queries.GetById;
+using Masar.Application.Features.RouteTemplates.Queries.GetRouteTemplateStops;
 using Masar.Application.Features.Stations.Commands.DeleteStation;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Masar.API.Controllers
@@ -82,6 +84,22 @@ namespace Masar.API.Controllers
             };
 
             var result = await sender.Send(command, cancellationToken);
+            return result.Match(response => Ok(response), Problem);
+        }
+
+
+        [HttpGet("{routeTemplateId:guid}/stops")]
+        [ProducesResponseType(typeof(List<RouteTemplateStopDto>), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [EndpointSummary("Get route template stops")]
+        [EndpointDescription("Returns all stops of a route template ordered by stop order.")]
+        public async Task<IActionResult> GetRouteTemplateStops(
+        Guid routeTemplateId,
+        CancellationToken ct)
+        {
+            var result = await sender.Send(
+                new GetRouteTemplateStopsQuery(routeTemplateId), ct);
+
             return result.Match(response => Ok(response), Problem);
         }
 

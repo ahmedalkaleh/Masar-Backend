@@ -233,4 +233,21 @@ public partial class Booking : AuditableEntity
         return Result.Updated;
     }
 
+    public Result<Updated> MarkAsCancelled()
+    {
+        if (IsDelete)
+        {
+            return Error.Conflict("Booking.Deleted", "Deleted booking cannot be paid.");
+        }
+
+        if (PaymentStatus == PaymentStatus.Paid)
+        {
+            return Error.Conflict("Booking.InvalidPaymentStatus", "Cannot cancel a paid booking.");
+        }
+
+       
+        PaymentStatus = PaymentStatus.Cancelled;
+        return Result.Updated;
+    }
+
 }

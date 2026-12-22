@@ -53,7 +53,7 @@ namespace Masar.Infrastructure.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("datetime2")
-                        .HasDefaultValueSql("DATEADD(minute,10,GETUTCDATE())", "DF__Bookings__ExpiresAt__45F365D3");
+                        .HasDefaultValueSql("DATEADD(minute,15,GETUTCDATE())", "DF__Bookings__ExpiresAt__45F365D3");
 
                     b.Property<bool>("IsDelete")
                         .ValueGeneratedOnAdd()
@@ -104,7 +104,7 @@ namespace Masar.Infrastructure.Migrations
 
                     b.ToTable("Bookings", t =>
                         {
-                            t.HasCheckConstraint("CK_Bookings_PaymentStatus", "[PaymentStatus] IN ('Pending', 'Paid', 'Failed', 'Expired')");
+                            t.HasCheckConstraint("CK_Bookings_PaymentStatus", "[PaymentStatus] IN ('Pending', 'Paid', 'Failed', 'Expired', 'Cancelled')");
                         });
                 });
 
@@ -265,9 +265,6 @@ namespace Masar.Infrastructure.Migrations
                     b.Property<decimal>("DistanceKm")
                         .HasColumnType("decimal(6, 2)")
                         .HasColumnName("DistanceKM");
-
-                    b.Property<int>("EstPassengerTimeMin")
-                        .HasColumnType("int");
 
                     b.Property<Guid>("FirstStationId")
                         .HasColumnType("uniqueidentifier");

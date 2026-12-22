@@ -41,7 +41,7 @@ namespace Masar.Application.Features.Trips.Queries.GetById
                         ScheduledDeparture = x.ScheduledDeparture,
                         ScheduledArrival = x.ScheduledArrival,
                         DwellTimeMinutes = x.DwellTimeMinutes
-                    }).ToList()
+                    }).OrderBy(x => x.StopOrder).ToList()
                 }).FirstOrDefaultAsync(x => x.TripId == query.Id, cancellationToken);
 
             if (trip == null)

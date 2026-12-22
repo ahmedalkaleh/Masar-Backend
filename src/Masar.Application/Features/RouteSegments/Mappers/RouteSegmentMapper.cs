@@ -17,7 +17,6 @@ namespace Masar.Application.Features.RouteSegments.Mappers
                 SecondStationId = routeSegment.SecondStationId,
                 TrackType = routeSegment.TrackType,
                 DistanceKm = routeSegment.DistanceKm,
-                EstPassengerTimeMin = routeSegment.EstPassengerTimeMin,
                 CorridorName = routeSegment.CorridorName
             };
         }
