@@ -23,11 +23,14 @@ namespace Masar.Application.Features.Trips.Queries.GetAll
                     DestinationStationNameAr = x.DestinationStation.NameAr,
                     DestinationStationNameEn = x.DestinationStation.NameEn,
                     DepartureTime = x.DepartureTime,
+                    EstimatedArrivalTime = x.EstimatedArrivalTime,
                     TrainName = x.Train.Name,
                     Status = x.Status
                 })
-                .OrderBy(x => x.OriginStationNameAr)
+                .OrderBy(x => x.DepartureTime)
+                .ThenBy(x => x.EstimatedArrivalTime)
                 .ThenBy(x => x.DestinationStationNameAr)
+                .ThenBy(x => x.DestinationStationNameEn)
                 .ToListAsync(cancellationToken);
 
             return trips;

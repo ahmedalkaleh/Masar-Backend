@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Bookings.Dtos;
+using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -24,7 +25,7 @@ namespace Masar.Application.Features.Bookings.Queries.GetAll
             var bookings = await _context.Bookings
                 .AsNoTracking()
                 .Where(b => !b.IsDelete)
-                .OrderByDescending(b => b.Trip.DepartureTime)
+                .OrderBy(x => x.CreatedAt)
                 .Select(b => new BookingTableDto
                 {
                     BookingId = b.Id,
@@ -34,7 +35,7 @@ namespace Masar.Application.Features.Bookings.Queries.GetAll
                     BoardingStationNameAr = b.BoardingStation.NameAr,
                     AlightingStationNameAr = b.AlightingStation.NameAr,
                     TotalPrice = b.TotalPrice,
-                    PaymentStatus = b.PaymentStatus,
+                    PaymentStatus = (b.PaymentStatus == PaymentStatus.Pending) ? DateTime.Now >= b.ExpiresAt ? PaymentStatus.Expired : b.PaymentStatus : b.PaymentStatus,
                 })
                 .ToListAsync(cancellationToken);
 

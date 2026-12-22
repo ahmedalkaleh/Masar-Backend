@@ -1,10 +1,12 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
+using Masar.Domain.Common.Results.Abstractions;
 using Masar.Domain.Tickets;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using System.Net.Sockets;
 
 namespace Masar.Application.Features.Bookings.Commands.CancelBooking
 {
@@ -140,6 +142,18 @@ namespace Masar.Application.Features.Bookings.Commands.CancelBooking
                     return result.Errors;
                 }
             }
+
+            var cancelResult = booking.MarkAsCancelled();
+
+            if (cancelResult.IsError)
+            {
+                _logger.LogWarning(
+                    "Cancellation rejected for Booking {BookingId}.",
+                    booking.Id);
+
+                return cancelResult.Errors;
+            }
+
 
             await _context.SaveChangesAsync(cancellationToken);
 

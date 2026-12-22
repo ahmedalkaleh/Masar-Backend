@@ -55,7 +55,7 @@ namespace Masar.Application.Features.RouteSegments.Commands.CreateRouteSegment
 
             var createRouteSegmentResult = Masar.Domain.RouteSegments.RouteSegment.Create(
                 Guid.NewGuid(), command.FirstStationId, command.SecondStationId, command.TrackType,
-                command.DistanceKm, command.EstPassengerTimeMin, corridorName);
+                command.DistanceKm, corridorName);
 
             if(createRouteSegmentResult.IsError)
             {

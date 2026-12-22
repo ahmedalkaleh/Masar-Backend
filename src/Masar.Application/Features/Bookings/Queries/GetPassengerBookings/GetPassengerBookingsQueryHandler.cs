@@ -1,5 +1,6 @@
 ﻿using Masar.Application.Common.Interfaces;
 using Masar.Application.Features.Bookings.Dtos;
+using Masar.Domain.Bookings;
 using Masar.Domain.Common.Results;
 using MediatR;
 using Microsoft.AspNetCore.Http;
@@ -58,7 +59,7 @@ public class GetPassengerBookingsQueryHandler(
                 AlightingStationNameEn = b.AlightingStation.NameEn,
                 TripDepartureTime = b.Trip.DepartureTime,
                 TotalPrice = b.TotalPrice,
-                PaymentStatus = b.PaymentStatus,
+                PaymentStatus = (b.PaymentStatus == PaymentStatus.Pending) ? DateTime.Now >= b.ExpiresAt ? PaymentStatus.Expired : b.PaymentStatus : b.PaymentStatus,
                 ExpiresAt = b.ExpiresAt,
                 TicketsCount = b.Tickets.Count(t => !t.IsDelete)
             })

@@ -9,7 +9,8 @@ namespace Masar.Domain.Bookings
         Pending,
         Paid,
         Failed,
-        Expired
+        Expired,
+        Cancelled
     }
 
 }

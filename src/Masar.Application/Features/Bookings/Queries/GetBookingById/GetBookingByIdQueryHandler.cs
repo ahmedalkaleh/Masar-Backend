@@ -39,6 +39,8 @@ public class GetBookingByIdQueryHandler(
             return Error.Validation("Booking.Id.Required", "Booking ID is required.");
         }
 
+        DateTime now = DateTime.Now;
+
         var booking = await _context.Bookings
             .AsNoTracking()
             .Where(b => b.Id == query.BookingId && !b.IsDelete)
@@ -58,7 +60,7 @@ public class GetBookingByIdQueryHandler(
                 TripDepartureTime = b.Trip.DepartureTime,
                 TripEstimatedArrivalTime = b.Trip.EstimatedArrivalTime,
                 TotalPrice = b.TotalPrice,
-                PaymentStatus = b.PaymentStatus,
+                PaymentStatus = (b.PaymentStatus == PaymentStatus.Pending) ? now >= b.ExpiresAt ? PaymentStatus.Expired : b.PaymentStatus : b.PaymentStatus,
                 PaidAt = b.PaidAt,
                 ExpiresAt = b.ExpiresAt,
                 Tickets = b.Tickets
@@ -72,7 +74,7 @@ public class GetBookingByIdQueryHandler(
                         EndStopOrder = t.EndStopOrder,
                         Price = t.Price,
                         QrcodeHash = b.PaymentStatus == PaymentStatus.Paid ? t.QrcodeHash : null,
-                        Status = t.Status,
+                        Status = (b.PaymentStatus == PaymentStatus.Pending) ? now >= b.ExpiresAt ? Domain.Tickets.TicketStatus.Expired : t.Status : t.Status,
                         IsUsed = t.IsUsed
                     }).ToList()
             })

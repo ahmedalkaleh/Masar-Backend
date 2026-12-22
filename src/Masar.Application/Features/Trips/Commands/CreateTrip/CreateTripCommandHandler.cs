@@ -3,6 +3,7 @@ using Masar.Application.Features.Trips.Dtos;
 using Masar.Application.Features.Trips.Mappers;
 using Masar.Domain.Common.Results;
 using Masar.Domain.RouteTemplateStops;
+using Masar.Domain.Trains;
 using Masar.Domain.Trips;
 using Masar.Domain.TripStops;
 using MediatR;
@@ -29,7 +30,7 @@ namespace Masar.Application.Features.Trips.Commands.CreateTrip
             if (existingTrain == null)
             {
                 _logger.LogWarning("Trip creation aborted: Train with ID '{TrainId}' not found.", command.TrainId);
-                return TripErrors.TripNotFound;
+                return TrainErrors.TrainNotFound;
             }
 
             if (existingTrain.MaxSpeedKmh <= 0)

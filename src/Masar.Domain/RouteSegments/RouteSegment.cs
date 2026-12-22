@@ -18,8 +18,6 @@ public partial class RouteSegment : AuditableEntity
 
     public decimal DistanceKm { get; private set; }
 
-    public int EstPassengerTimeMin { get; private set; }
-
     public string CorridorName { get; private set; } = null!;
 
     public bool IsDelete { get; private set; }
@@ -38,7 +36,6 @@ public partial class RouteSegment : AuditableEntity
     Guid toStationId,
     TrackType trackType,
     decimal distanceKm,
-    int estPassengerTimeMin,
     string corridorName)
         :base(id)
     {
@@ -46,7 +43,6 @@ public partial class RouteSegment : AuditableEntity
         SecondStationId = toStationId;
         TrackType = trackType;
         DistanceKm = distanceKm;
-        EstPassengerTimeMin = estPassengerTimeMin;
         CorridorName = corridorName;
 
 
@@ -60,7 +56,6 @@ public partial class RouteSegment : AuditableEntity
     Guid toStationId,
     TrackType trackType,
     decimal distanceKm,
-    int estPassengerTimeMin,
     string corridorName)
     {
         var errorsList = new List<Error>();
@@ -85,11 +80,6 @@ public partial class RouteSegment : AuditableEntity
             errorsList.Add(RouteSegmentErrors.InvalidDistanceKm);
         }
 
-        if (estPassengerTimeMin < 0)
-        {
-            errorsList.Add(RouteSegmentErrors.InvalidEstPassengerTimeMin);
-        }
-
         if (string.IsNullOrEmpty(corridorName))
         {
             errorsList.Add(RouteSegmentErrors.CorridorNameRequired);
@@ -106,7 +96,7 @@ public partial class RouteSegment : AuditableEntity
         }
 
 
-        return new RouteSegment(id, fromStationId, toStationId, trackType, distanceKm,estPassengerTimeMin,corridorName);
+        return new RouteSegment(id, fromStationId, toStationId, trackType, distanceKm,corridorName);
     }
 
     public Result<Updated> Update(Guid fromStationId,Guid toStationId,TrackType trackType,
@@ -158,7 +148,6 @@ public partial class RouteSegment : AuditableEntity
         SecondStationId = toStationId;
         TrackType = trackType;
         DistanceKm = distanceKm;
-        EstPassengerTimeMin = estPassengerTimeMin;
         CorridorName = corridorName;
 
         return Result.Updated;

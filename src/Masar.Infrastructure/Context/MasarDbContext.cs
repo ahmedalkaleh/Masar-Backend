@@ -17,22 +17,29 @@ using Masar.Domain.Trips;
 using Masar.Domain.TripStops;
 using Masar.Domain.Users;
 using Masar.Infrastructure.Identity;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 
 namespace Masar.Infrastructure.Context;
 
 public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 {
+
+    private readonly IUser _currentUserService;
     public MasarDbContext()
     {
     }
 
-    public MasarDbContext(DbContextOptions<MasarDbContext> options)
-        : base(options)
+    public MasarDbContext(
+    DbContextOptions<MasarDbContext> options,
+    IUser currentUserService)
+    : base(options)
     {
+        _currentUserService = currentUserService;
     }
 
     public virtual DbSet<Booking> Bookings { get; set; }
@@ -98,9 +105,9 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
             entity.Property(e => e.TotalPrice).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.TripId).HasColumnName("TripID");
 
-            entity.Property(e => e.ExpiresAt).HasDefaultValueSql("DATEADD(minute,10,GETUTCDATE())", "DF__Bookings__ExpiresAt__45F365D3");
+            entity.Property(e => e.ExpiresAt).HasDefaultValueSql("DATEADD(minute,15,GETUTCDATE())", "DF__Bookings__ExpiresAt__45F365D3");
 
-            entity.ToTable(t => t.HasCheckConstraint("CK_Bookings_PaymentStatus", "[PaymentStatus] IN ('Pending', 'Paid', 'Failed', 'Expired')"));
+            entity.ToTable(t => t.HasCheckConstraint("CK_Bookings_PaymentStatus", "[PaymentStatus] IN ('Pending', 'Paid', 'Failed', 'Expired', 'Cancelled')"));
 
             entity.Property(e => e.IsDelete).HasDefaultValue(0, "DF__Bookings__IsDelete__45F365D3");
 
@@ -625,20 +632,22 @@ public partial class MasarDbContext : IdentityDbContext<AppUser>, IAppDbContext
 
     partial void OnModelCreatingPartial(ModelBuilder modelBuilder);
 
-    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    public override Task<int> SaveChangesAsync(
+        CancellationToken cancellationToken = default)
     {
+
         foreach (var entry in ChangeTracker.Entries<AuditableEntity>())
         {
             switch (entry.State)
             {
                 case EntityState.Added:
                     entry.Entity.CreatedAt = DateTime.Now;
-                    // entry.Entity.CreatedBy = _currentUserService.UserId;
+                    entry.Entity.CreatedBy = _currentUserService.Id;
                     break;
 
                 case EntityState.Modified:
                     entry.Entity.LastModifiedAt = DateTime.Now;
-                    // entry.Entity.LastModifiedBy = _currentUserService.UserId;
+                    entry.Entity.LastModifiedBy = _currentUserService.Id;
                     break;
             }
         }

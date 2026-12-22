@@ -14,7 +14,7 @@ namespace Masar.Application.Features.Trips.Dtos
         public string DestinationStationNameEn { get; set; } = string.Empty;
 
         public DateTime DepartureTime { get; set; }
-
+        public DateTime EstimatedArrivalTime { get; set; }
         public string TrainName {  get; set; } = string.Empty;
 
         public TripStatus Status { get; set; }

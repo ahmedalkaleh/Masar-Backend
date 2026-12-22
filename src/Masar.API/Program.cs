@@ -233,9 +233,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowAllFrontends", policy =>
     {
         policy.WithOrigins(
-            "http://localhost:5173",
-            "http://localhost:61770",
-            "http://localhost:53232")
+            "http://localhost:5173",    // admin
+            "http://localhost:61770",   // Staff 
+            "http://localhost:53232")   // Passenger
               .AllowAnyHeader()
               .AllowAnyMethod()
               .AllowCredentials();

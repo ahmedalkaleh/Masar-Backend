@@ -31,7 +31,6 @@ namespace Masar.Application.Features.RouteSegments.Queries.GetById
                     SecondStationId = x.SecondStationId,
                     SecondStationNameAr = x.SecondStation.NameAr,
                     SecondStationNameEn = x.SecondStation.NameEn,
-                    EstPassengerTimeMin = x.EstPassengerTimeMin,
                     TrackType = x.TrackType,
                     DistanceKm = x.DistanceKm,
                     CorridorName = x.CorridorName
