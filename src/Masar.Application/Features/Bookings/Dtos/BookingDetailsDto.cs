@@ -30,6 +30,8 @@ public sealed record BookingTicketItemDto
     public Guid TicketId { get; init; }
     public Guid SeatId { get; init; }
     public string Fullname { get; init; } = string.Empty;
+
+    public string SeatNumber { get; init; } = null!;
     public int StartStopOrder { get; init; }
     public int EndStopOrder { get; init; }
     public decimal Price { get; init; }
